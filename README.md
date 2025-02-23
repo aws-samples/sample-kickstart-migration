@@ -1,17 +1,79 @@
-## My Project
 
-TODO: Fill this README out!
+# AWS Kickstart migration tool
 
-Be sure to:
+Kickstart Migration is a serverless application built on AWS technologies, specifically tailored to assist migration planning teams in gathering crucial information about applications slated for cloud migration. By facilitating communication between application owners, technical stakeholders, and migration engineers, this tool paves the way for smoother, more efficient cloud transitions, in turn increasing migration velocity.
 
-* Change the title in this README
-* Edit your repository description on GitHub
+## Prerequisites
 
-## Security
+- Node.js (v14.x or later, latet version is recommended)
+- AWS CDK CLI installed 
+- AWS CLI configured with appropriate credentials
+- AWS accounts to deploy the code
+- Bootstrap CDK in AWS account/region. (https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html)
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version 3.11). To deploy the tool you should have 
 
-## License
+1. Programmatic access to the AWS account where you are planning to deploy the tool. To learn about programmatic access visit https://docs.aws.amazon.com/workspaces-web/latest/adminguide/getting-started-iam-user-access-keys.html
+2. Permission to deploy the CDK stack. To learn more, visit https://docs.aws.amazon.com/cdk/v2/guide/permissions.html
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
+## Getting Started
 
+Once you clone the code, to deploy, run the following commands from the kickstart-migration directory.
+
+1. `cdk synth`. Ensure code is sythesize without an error and Cloudformation template is generated successfully. 
+2. `cdk bootstrap`. Bootstrap will make the AWS account ready for CDK deployment. 
+3. `cdk deploy`. This command will deploy two cloudformation stacks. One for an application and another for AWS Cognito. Cognito is used by the application to authenticate the user.
+
+## Deployment Steps
+
+Login to the AWS console in the AWS account with the deployment.
+
+1. Navigate to Cognito in the AWS console.  
+    a. Click on kickstart user pool. Click create group and create the following user groups: migration-application-owner, migration-execution-engineer, migration-planner. Take note of "User pool ID."  
+    b. Click on App integration and under "App client list," click "create app client." Go through the steps to create an a client and take note of the "Client ID." (for `USER_POOL_WEB_CLIENT_ID`)  
+    c. Click on Sign-up experience and under "Self-service sign-up," click "Edit" and enable Self-service sign up.  
+2. Navigate to CloudFront in the AWS console. Click on kickstart distribution and take note of the cloudfront distribution url.
+3. Navigate to API Gateway in the AWS console. Click on kickstart API (migration_kickstart_api_dev). Go to the Stages and select the dev stage. Take note of the api gateway url (ex. <api_gateway_url>/dev). 
+4. Navigate to S3 in the AWS console. Click on kickstart "website" s3 bucket and take note of the s3 bucket name.
+
+Then, navigate to kickstart-web-app directory and run following:
+1. Replace `API_GW_BASE_URL`, `COGNITO_REDIRECT_URL` (cloudfront distribution url), `USER_POOL_ID`, `USER_POOL_WEB_CLIENT_ID`, `REGION` in `.env-cmdrc` file with corresponding contents of AWS console. 
+2. Replace the userPoolId and userPoolClientId in `signin.tsx` and `authSlice.tsx` with the "User pool ID" and "Client ID" from Cognito.
+3. `npm run build:dev`. Build the frontend files and ensure there are no errors.
+4. `cd dist`. Navigate to the dist folder (where the build files should be)
+5. `aws s3 cp . <s3_bucket_name>  --recursive`. Copies build files to the s3 static website folder.
+
+Next, navigate back to the AWS console.
+1. Navigate to CloudFront in the AWS console. Click on kickstart distribution. Click on invalidations tab and create invalidation.
+2. Open <cloudfront_distribution_url>/index.html (check CloudFront for the URL) in your browser to see the web application.
+3. Create an account and sign in.
+4. Navigate back to Cognito in the AWS console. Click on the kickstart user pool and you should see the new user listed under "Users." Click on the Groups tab and add the user to the group(s) you would like to enable access for.  
+    a. To be added as a member of the Migration Planning Team to upload app migration data, please add the user to migration-planner group.  
+    b. To be added as an Application Owner to view/edit assigned applications, please add the user to migration-application-owner group.  
+    c. To be added as a member of the Migration Engineer Team to view application forms, please add the user to migration-execution-engineer group.  
+5. Sign out and sign back into the AWS KickStart web app and you should see the new updates.
+
+Please note: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`.
+
+## Template for editing question bank in questions.json file
+
+This tool has list of questions which can be answered by the application owners and can be consumed by the migration planning team. These questions can be customized as per the customer’s need. Here is a template that developer can use to edit the question bank in AWS KickStart. List of questions is located at kickstart-migration/kickstart-web-app/src/config/questions.json
+
+```
+{
+    "question_type": "text" | "select" | "selectWithFollowup" | "radio-group",
+    "question_text": "enter question text here,
+    "placeholder_text" : "enter placeholder text for the ui component here",
+    "isRequired" : true | false
+    (optional parameter, for selectWithFollowup questions) 
+    "question_followUps" : [
+        {
+            "question_type" : "text" | "select", 
+            "question_text" : "enter followup question text here"
+            (optional parameter, for select followup questions) 
+            "question_options": ["Option 1", "Option 2", ...]
+        }, 
+        ...
+    ],   
+}
+```

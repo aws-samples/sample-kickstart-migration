@@ -1,0 +1,99 @@
+[
+    {
+        "question_type": "text",
+        "question_text": "Link (URL) to access this application (if web-based application)",
+        "placeholder_text" : "https://myapplication.com"
+    },
+    {
+        "question_type": "text",
+        "question_text": "Links (URLs) to application documentation (Confluence documentation, etc.)",
+        "placeholder_text" : "https://myapplication.com/docs"
+    },
+    {
+        "question_type": "select",
+        "question_text": "What is the acceptable application downtime during this migration?*",
+        "question_options" : ["2 hours", "3 hours", "4 hours", "5 hours", "6 hours", "7 hours", "8 hours", "9 hours", "10 hours", "11 hours", "12 hours"],
+        "isRequired" : true
+    },
+    {
+        "question_type": "select",
+        "question_text": "How much time is required for testing?*",
+        "question_options" : ["1 day", "2 days", "3 days", "4 days", "5 days", "6 days", "7 days"],
+        "infobox_title" : "About Required Testing",
+        "infobox_text" : "This will help the migration team plan post cutover activities.",
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Does this application use a load balancer?*",
+        "question_followUps" : [
+            {
+                "question_type" : "text", 
+                "question_text" : "Enter the Hostname, IP address, and ports info of the Load Balancer"
+            }, 
+            {
+                "question_type" : "select", 
+                "question_text" : "For the load balancer, where is the SSL/TLS terminated?", 
+                "question_options": ["At the load balancer (SSL Offloading)", "At the application server", "I don't know"]
+            }
+        ],
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Does this application have a database?*",
+        "question_followUps" : [
+            {
+                "question_type" : "select", 
+                "question_text" : "Who manages the database?", 
+                "question_options": ["Technical Team", "Business Team", "I don't know"]
+            }
+        ],
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Does this application access file shares (Network Attached Storage)?*",
+        "question_followUps" : [
+            {
+                "question_type" : "select", 
+                "question_text" : "For the file share, what storage protocol is used?", 
+                "question_options": ["NFS (Network File System)", "SMB (Server Message Block)", "Other", "I don't know"]
+            }
+        ],
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Does this application embed infrastructure specifics in metadata, licenses, registry settings or configurations? (For example, hostnames, IP addresses, MAC Addresses, etc.)*",
+        "question_followUps" : [
+            {
+                "question_type" : "text", 
+                "question_text" : "Please briefly explain the embedded infrastructure specifics in the application metadata or provide link to documentation."
+            }
+        ],
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Does this application have non-standard or application specific ports that need to be opened in the firewall?*",
+        "question_followUps" : [
+            {
+                "question_type" : "text", 
+                "question_text" : "List the non-standard ports and protocol type (TCP or UDP)"
+            }
+        ],
+        "isRequired" : true
+    },
+    {
+        "question_type": "selectWithFollowUp",
+        "question_text": "Is Disaster Recovery (DR) currently enabled on-premises for your application?*",
+        "question_followUps" : [
+            {
+                "question_type" : "text", 
+                "question_text" : "What is the Recovery Time Objective (RTO) / Recovery Point Objective (RPO) for your application?"
+            }
+        ],
+        "isRequired" : true
+    }
+]

@@ -1,0 +1,12 @@
+[
+    {
+        "question_type": "text",
+        "question_text": "Enter link for architecture diagram",
+        "placeholder_text" : "https://myapplication.com"
+    },
+    {
+        "question_type": "text",
+        "question_text": "Enter planned cutover date",
+        "placeholder_text" : "MM/DD/YYYY"
+    }
+]

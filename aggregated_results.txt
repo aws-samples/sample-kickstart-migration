@@ -1,0 +1,384 @@
+#############################################
+Start of  /out/work/cdk_report_result.txt
+#############################################
+
+starting to investigate ...
+found 0 files to scan.  Skipping scans.
+#############################################
+End of  /out/work/cdk_report_result.txt
+#############################################
+
+
+#############################################
+Start of  /out/work/git_report_result.txt
+#############################################
+>>>>>> begin tree result >>>>>>
+Git repository detected. Ensure your .gitignore configuration excludes all the files that you intend to ignore.
+/tmp/ash-run-scan.1Y1G
+├── [8.0K]  .DS_Store
+├── [  60]  .gitignore
+├── [4.5K]  README.md
+├── [ 503]  app.py
+├── [3.0K]  cdk.json
+├── [338K]  cdk.out
+│   ├── [6.4K]  MIGRATION-KICKSTART-APP-dev.assets.json
+│   ├── [ 85K]  MIGRATION-KICKSTART-APP-dev.template.json
+│   ├── [  20]  cdk.out
+│   ├── [ 26K]  manifest.json
+│   └── [216K]  tree.json
+├── [ 78K]  kickstart
+│   ├── [ 10K]  .~c9_invoke_cedJ61.py
+│   ├── [   0]  __init__.py
+│   ├── [ 38K]  __pycache__
+│   │   ├── [ 182]  __init__.cpython-311.pyc
+│   │   ├── [ 155]  __init__.cpython-312.pyc
+│   │   ├── [1.3K]  cognito_pool.cpython-311.pyc
+│   │   ├── [ 21K]  kickstart_stack.cpython-311.pyc
+│   │   └── [ 11K]  kickstart_stack.cpython-312.pyc
+│   ├── [ 547]  cognito_pool.py
+│   └── [ 26K]  kickstart_stack.py
+├── [225K]  kickstart-web-app
+│   ├── [ 357]  .env-cmdrc
+│   ├── [  40]  .eslintrc.json
+│   ├── [ 404]  .gitignore
+│   ├── [  87]  loader.js
+│   ├── [ 728]  next.config.js
+│   ├── [1.1K]  package.json
+│   ├── [  82]  postcss.config.js
+│   ├── [9.8K]  public
+│   │   └── [5.8K]  aws-logo.png
+│   ├── [207K]  src
+│   │   ├── [ 44K]  app
+│   │   │   ├── [ 13K]  (routes)
+│   │   │   │   ├── [4.5K]  acceptMigration
+│   │   │   │   │   └── [ 482]  page.tsx
+│   │   │   │   └── [4.5K]  viewStatus
+│   │   │   │       └── [ 462]  page.tsx
+│   │   │   ├── [ 25K]  favicon.ico
+│   │   │   ├── [ 443]  globals.css
+│   │   │   ├── [ 656]  layout.tsx
+│   │   │   └── [ 280]  page.tsx
+│   │   ├── [130K]  components
+│   │   │   ├── [ 482]  backbutton.tsx
+│   │   │   ├── [ 14K]  custom
+│   │   │   │   ├── [5.2K]  declinemigrationstepper.tsx
+│   │   │   │   └── [4.9K]  delegatedialogbox.tsx
+│   │   │   ├── [4.9K]  dialogbox.tsx
+│   │   │   ├── [5.1K]  dropdowncustom.tsx
+│   │   │   ├── [7.5K]  form.tsx
+│   │   │   ├── [6.6K]  list.tsx
+│   │   │   ├── [ 15K]  mainpage.tsx
+│   │   │   ├── [ 29K]  migrationform.tsx
+│   │   │   ├── [2.2K]  migrationformcollection.tsx
+│   │   │   ├── [ 14K]  multistepper.tsx
+│   │   │   ├── [4.1K]  navbar.tsx
+│   │   │   ├── [1.2K]  progressNotification.tsx
+│   │   │   ├── [ 490]  refreshbutton.tsx
+│   │   │   ├── [1.8K]  searchbar.tsx
+│   │   │   ├── [ 686]  signin.tsx
+│   │   │   ├── [6.2K]  simplestepper.tsx
+│   │   │   ├── [7.8K]  table.tsx
+│   │   │   └── [3.7K]  uploader.tsx
+│   │   ├── [7.9K]  config
+│   │   │   ├── [  88]  config.tsx
+│   │   │   └── [3.9K]  questions.json
+│   │   ├── [4.7K]  constants
+│   │   │   └── [ 683]  constants.tsx
+│   │   ├── [4.8K]  helper-functions
+│   │   │   └── [ 801]  helperFunction.tsx
+│   │   ├── [4.4K]  hooks
+│   │   │   └── [ 383]  hooks.tsx
+│   │   └── [8.0K]  store
+│   │       ├── [2.1K]  authSlice.tsx
+│   │       ├── [ 507]  store.tsx
+│   │       ├── [ 227]  storeProvider.tsx
+│   │       └── [1.2K]  tableSlice.tsx
+│   ├── [ 826]  tailwind.config.ts
+│   └── [ 693]  tsconfig.json
+├── [ 78K]  lambda
+│   ├── [6.0K]  .DS_Store
+│   ├── [ 11K]  delegated_user_management
+│   │   ├── [3.6K]  add_user.py
+│   │   ├── [1.6K]  delete_user.py
+│   │   └── [2.0K]  get_user.py
+│   ├── [7.8K]  email_notifications
+│   │   └── [3.8K]  main.py
+│   ├── [5.0K]  get_app_data
+│   │   └── [1.0K]  main.py
+│   ├── [5.5K]  get_app_data_upload_url
+│   │   └── [1.5K]  main.py
+│   ├── [5.9K]  get_apps
+│   │   └── [1.9K]  main.py
+│   ├── [7.3K]  get_next_wave
+│   │   └── [3.3K]  main.py
+│   ├── [9.3K]  ingest_app_data
+│   │   └── [5.3K]  main.py
+│   ├── [7.0K]  reports
+│   │   ├── [2.0K]  generate_report_url.py
+│   │   └── [1021]  migration_status_report.py
+│   └── [8.9K]  update_apps_data
+│       └── [4.9K]  main.py
+├── [  14]  requirements-dev.txt
+├── [  48]  requirements.txt
+├── [ 15K]  sample-data
+│   └── [ 11K]  AppMigrationData_AWSKickStart.xlsx
+├── [ 437]  source.bat
+└── [8.5K]  tests
+    ├── [   0]  __init__.py
+    └── [4.5K]  unit
+        ├── [   0]  __init__.py
+        └── [ 495]  test_kickstart_stack.py
+
+ 763K used in 30 directories, 83 files
+<<<<<< end tree -x -h -a --du -I .git result <<<<<<
+OK
+git config --local --get-regexp "^secrets\..*$" output:
+secrets.providers git secrets --aws-provider
+secrets.patterns (A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}
+secrets.patterns ("|')?(AWS|aws|Aws)?_?(SECRET|secret|Secret)?_?(ACCESS|access|Access)?_?(KEY|key|Key)("|')?\s*(:|=>|=)\s*("|')?[A-Za-z0-9/\+=]{40}("|')?
+secrets.patterns ("|')?(AWS|aws|Aws)?_?(ACCOUNT|account|Account)_?(ID|id|Id)?("|')?\s*(:|=>|=)\s*("|')?[0-9]{4}\-?[0-9]{4}\-?[0-9]{4}("|')?
+secrets.allowed AKIAIOSFODNN7EXAMPLE
+secrets.allowed wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+>>>>>> begin git secrets --scan result >>>>>>
+<<<<<< end git secrets --scan result <<<<<<
+#############################################
+End of  /out/work/git_report_result.txt
+#############################################
+
+
+#############################################
+Start of  /out/work/grype_report_result.txt
+#############################################
+
+>>>>>> Begin Grype output for /tmp/ash-run-scan.1Y1G >>>>>>
+
+No vulnerabilities found
+
+<<<<<< End Grype output for /tmp/ash-run-scan.1Y1G <<<<<<
+
+
+>>>>>> Begin Grype output for /out/work >>>>>>
+
+No vulnerabilities found
+
+<<<<<< End Grype output for /out/work <<<<<<
+
+
+>>>>>> Begin Syft output for /tmp/ash-run-scan.1Y1G >>>>>>
+
+NAME         VERSION  TYPE     
+aws-cdk-lib  2.133.0  python    
+pytest       6.2.5    python
+
+<<<<<< End Syft output for /tmp/ash-run-scan.1Y1G <<<<<<
+
+
+>>>>>> Begin Syft output for /out/work >>>>>>
+
+No packages discovered
+
+<<<<<< End Syft output for /out/work <<<<<<
+
+
+>>>>>> Begin Semgrep output for /tmp/ash-run-scan.1Y1G >>>>>>
+
+METRICS: Using configs from the Registry (like --config=p/ci) reports pseudonymous rule metrics to semgrep.dev.
+To disable Registry rule metrics, use "--metrics=off".
+Using configs only from local files (like --config=xyz.yml) does not enable metrics.
+
+More information: https://semgrep.dev/docs/metrics
+
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 83 files tracked by git with 1054 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>      48      80          Community    1054                                                                
+  ts              165      32                                                                                           
+  python          241      17                                                                                           
+  json              4       9                                                                                           
+  js              155       3                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+Some files were skipped or only partially analyzed.
+  Scan was limited to files tracked by git.
+  Scan skipped: 3 files matching .semgrepignore patterns
+  For a full list of skipped files, run semgrep with the --verbose flag.
+
+Ran 456 rules on 80 files: 1 finding.
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                                                                       
+    /tmp/ash-run-scan.1Y1G/lambda/delegated_user_management/add_user.py
+    ❯❱ python.aws-lambda.security.tainted-html-string.tainted-html-string
+          Detected user input flowing into a manually constructed HTML string. You may be accidentally       
+          bypassing secure methods of rendering HTML by manually constructing HTML and this could create a   
+          cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure
+          this is safe, check that the HTML is rendered safely. Otherwise, use templates which will safely   
+          render HTML instead.                                                                               
+          Details: https://sg.run/8zNy                                                                       
+                                                                                                             
+           57┆ msg = (f'''
+           58┆         <html>
+           59┆         <head></head>
+           60┆         <body>
+           61┆         Hello, \
+           62┆         <br>
+           63┆         <br>You are assigned as the delegated owner for Application {appName} ({appId}). \
+           64┆         Check more details in the Migration Kickstart tool. \
+           65┆         <br> If you have any questions, please do not hesitate to reach out to the
+               migration planning team. \                                                        
+           66┆         <br> \
+             [hid 10 additional lines, adjust with --max-lines-per-finding] 
+
+
+<<<<<< End Semgrep output for /tmp/ash-run-scan.1Y1G <<<<<<
+
+
+>>>>>> Begin Semgrep output for /out/work >>>>>>
+
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 6 files tracked by git with 1054 Code rules:
+  Scanning 6 files with 48 <multilang> rules.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+
+(need more rules? `semgrep login` for additional free Semgrep Registry rules)
+
+Ran 48 rules on 6 files: 0 findings.
+If Semgrep missed a finding, please send us feedback to let us know!
+See https://semgrep.dev/docs/reporting-false-negatives/
+
+<<<<<< End Semgrep output for /out/work <<<<<<
+
+#############################################
+End of  /out/work/grype_report_result.txt
+#############################################
+
+
+#############################################
+Start of  /out/work/js_report_result.txt
+#############################################
+#############################################
+End of  /out/work/js_report_result.txt
+#############################################
+
+
+#############################################
+Start of  /out/work/py_report_result.txt
+#############################################
+>>>>>> begin identifyipynb output for Jupyter notebook conversion >>>>>>
+Looking for Jupyter notebook files
+
+
+<<<<<< end identifyipynb output for Jupyter notebook conversion <<<<<<
+>>>>>> begin bandit result for /tmp/ash-run-scan.1Y1G >>>>>>
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.10.15
+Run started:2024-10-07 14:46:37.123735
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 1490
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (1):
+	/tmp/ash-run-scan.1Y1G/lambda/update_apps_data/main.py (syntax error while parsing AST from file)
+
+<<<<<< end bandit result for /tmp/ash-run-scan.1Y1G <<<<<<
+>>>>>> begin bandit result for /out/work >>>>>>
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.10.15
+Run started:2024-10-07 14:46:37.670772
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 0
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+
+<<<<<< end bandit result for /out/work <<<<<<
+#############################################
+End of  /out/work/py_report_result.txt
+#############################################
+
+
+#############################################
+Start of  /out/work/yaml_report_result.txt
+#############################################
+
+>>>>>> Begin yaml scan output for /tmp/ash-run-scan.1Y1G >>>>>>
+
+starting to investigate ...
+found 0 files to scan.  Skipping checkov scans.
+found 0 files to scan.  Skipping cfn_nag scans.
+
+<<<<<< End yaml scan output for /tmp/ash-run-scan.1Y1G <<<<<<
+
+
+>>>>>> Begin yaml scan output for /out/work >>>>>>
+
+starting to investigate ...
+found 0 files to scan.  Skipping checkov scans.
+found 0 files to scan.  Skipping cfn_nag scans.
+
+<<<<<< End yaml scan output for /out/work <<<<<<
+
+#############################################
+End of  /out/work/yaml_report_result.txt
+#############################################
+
+
