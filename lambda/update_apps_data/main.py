@@ -14,9 +14,6 @@ def handler(event, context):
     if event['isBase64Encoded'] == True:
         event['body'] = base64.b64decode(event['body'])
         event['isBase64Encoded'] = False
-    
-    logger.info('## EVENT')
-    logger.info(event)
 
     # Restrict origin domains
     origin = event.get("headers", {}).get("origin")

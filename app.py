@@ -9,7 +9,6 @@ app = cdk.App()
 
 devContext = app.node.try_get_context('dev')
 
-print(devContext)
 cognitoStack = KickstartCognitoStack(
     app, f"MIGRATION-KICKSTART-COGNITO-{stage}", stage, 
     env={ "account": devContext["account"], "region": devContext["region"] }

@@ -6,10 +6,10 @@ Amplify.configure({
     Auth: {
         Cognito : {
             // Amazon Cognito User Pool ID
-            userPoolId: 'us-east-1_svpwj1jzj',
+            userPoolId: 'us-east-1_Ze0avUnb3',
         
             // Amazon Cognito Web Client ID (26-char alphanumeric string)
-            userPoolClientId: '6kgbj2e8ecch02pdjgp1cfq1uj',
+            userPoolClientId: '29k8karpfad2oue695cai03l1h',
         }
     }
 });
