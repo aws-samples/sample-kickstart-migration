@@ -11,9 +11,7 @@ MAX_SEARCH_LIMIT = 5
 
 
 def handler(event, context):
-
     app_id = event['pathParameters']['appId']
-    logger.info("Finding next wave for App ID: " + app_id)
 
     # Look up app details in DynamoDB
     client = boto3.resource('dynamodb')

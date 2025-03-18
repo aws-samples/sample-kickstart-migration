@@ -74,7 +74,7 @@ class KickstartStack(Stack):
         #     origin_access_control=oac
         # )
 
-        cf_distribution = cloudfront.Distribution(self, "myDist",
+        cf_distribution = cloudfront.Distribution(self, "KickStartDist",
             default_root_object="index.html",
             default_behavior=cloudfront.BehaviorOptions(
                 # origin=origins.S3Origin(kickstarter_website_bucket, origin_access_identity=origin_access_identity)
@@ -651,7 +651,16 @@ class KickstartStack(Stack):
         )
         
         # Define outputs
+        CfnOutput(self, "CloudFrontDistributionId",
+                  value=cf_distribution.distribution_id,
+                  description="CloudFront Distribution ID")
+        
         CfnOutput(self, "ApiHostUrl", 
             value=f"{api.rest_api_id}.execute-api.{Aws.REGION}.amazonaws.com",
             description="API Host URL"
+        )
+
+        CfnOutput(self, "KickStartWebsiteBucketName",
+                  value=kickstarter_website_bucket.bucket_name,
+                  description="KickStart Website Bucket Name"
         )

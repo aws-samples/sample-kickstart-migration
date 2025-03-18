@@ -9,8 +9,6 @@ logger.setLevel(logging.INFO)
 
 
 def handler(event, context):
-    logger.info('## EVENT')
-    logger.info(event)
     client = boto3.resource('dynamodb')
     table = client.Table(os.environ["TABLE_NAME"])
 

@@ -18,30 +18,25 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
 
 ## Getting Started
 
-Once you clone the code, to deploy, run the following commands from the kickstart-migration directory.
+Once you clone the code, before deployment, update the AWS account ID and region in cdk.json file. `"dev": {"account": "", "region": "us-east-1"}`
+To deploy, run the following commands from the kickstart-migration directory.
 
-1. `cdk synth`. Ensure code is sythesize without an error and Cloudformation template is generated successfully. 
-2. `cdk bootstrap`. Bootstrap will make the AWS account ready for CDK deployment. 
-3. `cdk deploy`. This command will deploy two cloudformation stacks. One for an application and another for AWS Cognito. Cognito is used by the application to authenticate the user.
+1. Install Python dependencies using command `pip install -r requirements.txt`
+2. `cdk synth`. Ensure code is sythesize without an error and Cloudformation template is generated successfully. 
+3. `cdk bootstrap`. Bootstrap will make the AWS account ready for CDK deployment.
+4. `cdk deploy --all`. This command will deploy two cloudformation stacks. One for an application and another for AWS Cognito. Cognito is used by the application to authenticate the user.
 
 ## Deployment Steps
 
-Login to the AWS console in the AWS account with the deployment.
-
-1. Navigate to Cognito in the AWS console.  
-    a. Click on kickstart user pool. Click create group and create the following user groups: migration-application-owner, migration-execution-engineer, migration-planner. Take note of "User pool ID."  
-    b. Click on App integration and under "App client list," click "create app client." Go through the steps to create an a client and take note of the "Client ID." (for `USER_POOL_WEB_CLIENT_ID`)  
-    c. Click on Sign-up experience and under "Self-service sign-up," click "Edit" and enable Self-service sign up.  
-2. Navigate to CloudFront in the AWS console. Click on kickstart distribution and take note of the cloudfront distribution url.
-3. Navigate to API Gateway in the AWS console. Click on kickstart API (migration_kickstart_api_dev). Go to the Stages and select the dev stage. Take note of the api gateway url (ex. <api_gateway_url>/dev). 
-4. Navigate to S3 in the AWS console. Click on kickstart "website" s3 bucket and take note of the s3 bucket name.
+Login to the AWS console in the AWS account with the deployment. Navigate to CloudFormation template's outputs, take note of `UserPoolClientId`, `UserPoolId`, `ApiHostUrl`, `CloudFrontDistributionId` and `KickStartWebsiteBucketName`. 
 
 Then, navigate to kickstart-web-app directory and run following:
-1. Replace `API_GW_BASE_URL`, `COGNITO_REDIRECT_URL` (cloudfront distribution url), `USER_POOL_ID`, `USER_POOL_WEB_CLIENT_ID`, `REGION` in `.env-cmdrc` file with corresponding contents of AWS console. 
-2. Replace the userPoolId and userPoolClientId in `signin.tsx` and `authSlice.tsx` with the "User pool ID" and "Client ID" from Cognito.
-3. `npm run build:dev`. Build the frontend files and ensure there are no errors.
-4. `cd dist`. Navigate to the dist folder (where the build files should be)
-5. `aws s3 cp . <s3_bucket_name>  --recursive`. Copies build files to the s3 static website folder.
+1. Replace `API_GW_BASE_URL`, `COGNITO_REDIRECT_URL` (cloudfront distribution url), `USER_POOL_ID`, `USER_POOL_WEB_CLIENT_ID`, `REGION` in `.env-cmdrc` file with corresponding contents of the CloudFormation template. 
+2. Replace the userPoolId and userPoolClientId in `kickstart-web-app/src/components/signin.tsx` and `kickstart-web-app/src/store/authSlice.tsx` with the "User pool ID" and "Client ID" from Cognito.
+3. Change directory to kickstart-web-app. `cd kickstart-web-app`
+4. `npm run build:dev`. Build the frontend files and ensure there are no errors.
+5. `cd dist`. Navigate to the dist folder (where the build files should be)
+6. `aws s3 cp . s3://<s3_bucket_name>  --recursive`. Copies build files to the s3 static website folder.
 
 Next, navigate back to the AWS console.
 1. Navigate to CloudFront in the AWS console. Click on kickstart distribution. Click on invalidations tab and create invalidation.
