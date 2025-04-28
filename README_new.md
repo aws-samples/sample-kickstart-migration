@@ -43,8 +43,8 @@ The application is built using:
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/aws-samples/kickstart-migration.git
-   cd kickstart-migration
+   git clone https://github.com/aws-samples/sample-kickstart-migration.git
+   cd sample-kickstart-migration
    ```
 
 2. Update AWS account ID and region in `cdk.json`
