@@ -25,10 +25,16 @@ class KickstartStack(Stack):
         construct_id: str, 
         stage,
         **kwargs) -> None:
+
+        # Add validation for stage parameter
+        valid_stages = ['dev', 'test', 'prod']  # define your valid stages
+        if stage not in valid_stages:
+            raise ValueError(f"Invalid stage '{stage}'. Stage must be one of {valid_stages}")
+
         super().__init__(scope, construct_id, **kwargs)
-        
         self.stage = stage
-        
+
+
         # Create SQS queue with policy to be invoked by event rule
         kickstart_queue = sqs.Queue(
             self, "kickstart_queue",
