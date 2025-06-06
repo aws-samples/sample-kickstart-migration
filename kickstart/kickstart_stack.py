@@ -85,8 +85,11 @@ class KickstartStack(Stack):
             default_behavior=cloudfront.BehaviorOptions(
                 # origin=origins.S3Origin(kickstarter_website_bucket, origin_access_identity=origin_access_identity)
                 # origin = origins.S3Origin.with_origin_access_control(kickstarter_website_bucket)
-                origin = origins.S3Origin(kickstarter_website_bucket)
-                
+                # origin = origins.S3Origin(kickstarter_website_bucket)
+                origin=origins.S3BucketOrigin.with_origin_access_control(
+                    kickstarter_website_bucket,
+                    origin_access_levels=[cloudfront.AccessLevel.READ, cloudfront.AccessLevel.WRITE]
+                    )  
             ),
             enable_logging=True,
             log_includes_cookies=True
@@ -256,14 +259,25 @@ class KickstartStack(Stack):
                     "ses:SendEmail",
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
-                    "logs:PutLogEvents",
-                    "s3:*"
+                    "logs:PutLogEvents"
+                    ]
+        ))
+
+        get_app_data_upload_url_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[
+                f"{kickstart_ingest_bucket.bucket_arn}/*",
+                kickstart_ingest_bucket.bucket_arn
+                ],
+            actions=[
+                    "s3:PutObject"
                     ]
         ))
 
         get_app_data_upload_url_function = _lambda.Function(self, f"get_app_data_upload_url",
             runtime=_lambda.Runtime.PYTHON_3_12,
             handler="main.handler",
+            role=get_app_data_upload_url_function_role,
             code=_lambda.Code.from_asset("lambda/get_app_data_upload_url"),
             environment={
                 "BUCKET_NAME": kickstart_ingest_bucket_name,

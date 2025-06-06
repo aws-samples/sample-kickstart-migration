@@ -26,6 +26,7 @@ def handler(event, context):
                                                         'ContentType': content_type
                                                         },
                                                 ExpiresIn=expiration,
+                                                HttpMethod='PUT'
                                                 )
 
     return {

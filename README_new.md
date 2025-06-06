@@ -110,13 +110,17 @@ The application is built using:
 
 5. Build and deploy the frontend:
    ```bash
-   npm run build:dev
+   npm run build:dev    # Add npm i step above this line
    cd dist
-   aws s3 cp . s3://YOUR_S3_BUCKET_NAME --recursive
+   aws s3 cp . s3://YOUR_S3_BUCKET_NAME --recursive #We need to mention that this is bucket with name containing "website"
    ```
 
-6. Create CloudFront invalidation to refresh the distribution
-
+6. Create CloudFront invalidation to refresh the distribution # We need to elaborate Cloudfront invalidation step.
+Go to Origin Access under security. Create Control Setting. 
+Provide name, Select Sign requests, Select S3.
+Go to origin, select origin and lick edit. 
+Change Origin access to Origin access control settings (recommended)
+Selected newly created Origin access.
 ### Step 4: User Setup
 
 1. Access the application at your CloudFront URL
