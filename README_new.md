@@ -115,12 +115,18 @@ The application is built using:
    aws s3 cp . s3://YOUR_S3_BUCKET_NAME --recursive #We need to mention that this is bucket with name containing "website"
    ```
 
-6. Create CloudFront invalidation to refresh the distribution # We need to elaborate Cloudfront invalidation step.
+6. Create CloudFront invalidation to refresh the distribution 
+ 
+Explain that only replace the ApiHostUrl not the "dev" in env-cmdrc.
+We need to mention to get the CF distribution id from CF. It is not in the Cloudformation.   
+We need to elaborate Cloudfront invalidation step.
 Go to Origin Access under security. Create Control Setting. 
 Provide name, Select Sign requests, Select S3.
 Go to origin, select origin and lick edit. 
 Change Origin access to Origin access control settings (recommended)
 Selected newly created Origin access.
+If needed run the npm initialize before creation of distribution. 
+Update the account ID in cdk.json.
 ### Step 4: User Setup
 
 1. Access the application at your CloudFront URL

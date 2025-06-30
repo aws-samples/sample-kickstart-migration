@@ -22,21 +22,25 @@ Once you clone the code, before deployment, update the AWS account ID and region
 To deploy, run the following commands from the kickstart-migration directory.
 
 1. Install Python dependencies using command `pip install -r requirements.txt`
-2. `cdk synth`. Ensure code is sythesize without an error and Cloudformation template is generated successfully. 
-3. `cdk bootstrap`. Bootstrap will make the AWS account ready for CDK deployment.
-4. `cdk deploy --all`. This command will deploy two cloudformation stacks. One for an application and another for AWS Cognito. Cognito is used by the application to authenticate the user.
+2. Change the AWS Account ID and region in the `cdk.json` file on line number 65 to the account and region where CDK stacks should be created.
+3. `cdk synth`. Ensure code is sythesize without an error and Cloudformation template is generated successfully. 
+4. `cdk bootstrap`. Bootstrap will make the AWS account ready for CDK deployment.
+5. `cdk deploy --all`. This command will deploy two cloudformation stacks. One for an application and another for AWS Cognito. Cognito is used by the application to authenticate the user.
 
 ## Deployment Steps
+
+Note: These deployment steps are for development environment.
 
 Login to the AWS console in the AWS account with the deployment. Navigate to CloudFormation template's outputs, take note of `UserPoolClientId`, `UserPoolId`, `ApiHostUrl`, `CloudFrontDistributionId` and `KickStartWebsiteBucketName`. 
 
 Then, navigate to kickstart-web-app directory and run following:
-1. Replace `API_GW_BASE_URL`, `COGNITO_REDIRECT_URL` (cloudfront distribution url), `USER_POOL_ID`, `USER_POOL_WEB_CLIENT_ID`, `REGION` in `.env-cmdrc` file with corresponding contents of the CloudFormation template. 
-2. Replace the userPoolId and userPoolClientId in `kickstart-web-app/src/components/signin.tsx` and `kickstart-web-app/src/store/authSlice.tsx` with the "User pool ID" and "Client ID" from Cognito.
+1. Replace `API_GW_BASE_URL` (only URL, do not replace "/dev"), `COGNITO_REDIRECT_URL` (cloudfront distribution url), `USER_POOL_ID`, `USER_POOL_WEB_CLIENT_ID`, `REGION` in `.env-cmdrc` file. All this information should be available in the CloudFormation template's output which was deployed in the previous step. 
+2. Replace the userPoolId and userPoolClientId in `kickstart-web-app/src/components/signin.tsx` and `kickstart-web-app/src/store/authSlice.tsx` with the "User pool ID" and "Client ID" from Cognito. Value for userPoolId and userPoolClientId is available in the CloudFormation template's output which was deployed in the previous step.
 3. Change directory to kickstart-web-app. `cd kickstart-web-app`
-4. `npm run build:dev`. Build the frontend files and ensure there are no errors.
-5. `cd dist`. Navigate to the dist folder (where the build files should be)
-6. `aws s3 cp . s3://<s3_bucket_name>  --recursive`. Copies build files to the s3 static website folder.
+4. Run `npm install` to install the packages.
+5. `npm run build:dev`. Build the frontend files and ensure there are no errors.
+6. `cd dist`. Navigate to the dist folder (where the build files should be)
+7. `aws s3 cp . s3://<s3_bucket_name>  --recursive`. Copies build files to the s3 static website folder. Name of the S3 bucket is available in the CloudFormation template's output which was deployed in the previous step.
 
 Next, navigate back to the AWS console.
 1. Navigate to CloudFront in the AWS console. Click on kickstart distribution. Click on invalidations tab and create invalidation.
@@ -48,7 +52,7 @@ Next, navigate back to the AWS console.
     c. To be added as a member of the Migration Engineer Team to view application forms, please add the user to migration-execution-engineer group.  
 5. Sign out and sign back into the AWS KickStart web app and you should see the new updates.
 
-Please note: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`.
+Note: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`. If you upload this file data should be visible in DynamoDb table after one or two minutes of processing. If your email address is not in the sample data, you cannot see the sample applications. If upload does not work on first time, please try to upload the file one more time. 
 
 ## Template for editing question bank in questions.json file
 
