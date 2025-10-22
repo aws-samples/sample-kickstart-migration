@@ -358,8 +358,14 @@ class KickstartStack(Stack):
         
         # Lambda functions and aliases
         # CDK Param: pandas sdk
-        pandas_layer=_lambda.LayerVersion.from_layer_version_arn(self, "ingest_app_data_layer", "arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python311:12")
+        pandas_layer=_lambda.LayerVersion.from_layer_version_arn(self, "ingest_app_data_layer", "arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python313:4")
         
+        # Create log group for ingest_app_data
+        ingest_app_data_log_group = logs.LogGroup(self, "ingest_app_data_log_group",
+            retention=logs.RetentionDays.ONE_MONTH,
+            log_group_name="/aws/lambda/ingest_app_data",
+        )
+
         # Create custom role for ingest app data function
         ingest_app_data_role = iam.Role(self, "ingest_app_data_role",
             assumed_by=iam.ServicePrincipal("lambda.amazonaws.com")
@@ -368,7 +374,8 @@ class KickstartStack(Stack):
         ingest_app_data_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
             resources=[
-                f"arn:aws:logs:{Aws.REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/ingest_app_data*"
+                ingest_app_data_log_group.log_group_arn
+                # f"arn:aws:logs:{Aws.REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/ingest_app_data*"
             ],
             actions=[
                 "logs:CreateLogGroup",
@@ -412,6 +419,7 @@ class KickstartStack(Stack):
             layers=[pandas_layer],
             role=ingest_app_data_role,
             timeout=Duration.minutes(1),
+            log_group=ingest_app_data_log_group,
             environment={
                 "WAVE_INGEST_FILTERS": wave_ingest_filter_param,
                 "ALLOWED_CORS_ORIGINS": '["https://kickstart.auth.us-east-1.amazoncognito.com"]',
@@ -429,7 +437,8 @@ class KickstartStack(Stack):
             actions=[
                 "s3:GetObject",
                 "s3:PutObject",
-                "s3:DeleteObject"
+                "s3:DeleteObject",
+                "s3:ListBucket"
             ]
         ))
         # kickstart_table.grant_read_write_data(ingest_app_data_function)
