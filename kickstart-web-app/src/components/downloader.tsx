@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from 'react';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface DownloaderConfig{
     apiUrl: string;
@@ -21,7 +22,8 @@ export default function Downloader(props: DownloaderConfig) {
             }
         };
 
-        fetch(baseURL, requestOptions)
+        // fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'GET' })
             .then(response =>{
                 return response.json();
             })

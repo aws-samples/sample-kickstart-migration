@@ -14,6 +14,7 @@ import TextField from '@mui/material/TextField';
 import Config from '@/config/config';
 import Constants from '@/constants/constants';
 import parse from 'html-react-parser';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface ButtonInfo {
     name: string;
@@ -76,7 +77,8 @@ export default function MultiStepper(props: LayoutDialog) {
               // Authorization: "Bearer " + localStorage.getItem("idToken")
           },
       };
-      fetch(baseURL, requestOptions)
+      // fetch(baseURL, requestOptions)
+      makeAuthenticatedRequest(baseURL, { method: 'GET' })
       .then(response =>{
       return response.json();
       })
@@ -235,6 +237,7 @@ export default function MultiStepper(props: LayoutDialog) {
       body: JSON.stringify(payload)
     };
     fetch(baseURL, requestOptions)
+    makeAuthenticatedRequest(baseURL, { method: 'PUT', body: JSON.stringify(payload) })
       .then(response =>{
         return response.json();
       })
@@ -278,7 +281,8 @@ export default function MultiStepper(props: LayoutDialog) {
       },
       body: JSON.stringify(payload)
     };
-    fetch(baseURL, requestOptions)
+    // fetch(baseURL, requestOptions)
+    makeAuthenticatedRequest(baseURL, { method: 'PUT', body: JSON.stringify(payload) })
       .then(response =>{
         return response.json();
       })
@@ -306,7 +310,8 @@ export default function MultiStepper(props: LayoutDialog) {
       },
       body: JSON.stringify(payload)
     };
-    fetch(baseURL, requestOptions)
+    // fetch(baseURL, requestOptions)
+    makeAuthenticatedRequest(baseURL, { method: 'PUT', body: JSON.stringify(payload) })
       .then(response =>{
         return response.json();
       })
