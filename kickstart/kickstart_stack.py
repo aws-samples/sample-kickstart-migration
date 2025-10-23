@@ -92,22 +92,31 @@ class KickstartStack(Stack):
             )
         )
 
+        # Create KMS key for SSM parameter encryption
+        ssm_kms_key = kms.Key(self, "SSMParameterKey",
+            description="KMS key for SSM parameter encryption",
+            enable_key_rotation=True
+        )
+
         # Create SSM parameter store
         wave_capacity_param=ssm.StringParameter(self, "/kickstart/wave-capacity",
             description='Wave capacity for each migration wave',
             parameter_name="/kickstart/wave-capacity",
-            string_value="Initial parameter value"
+            string_value="Initial parameter value",
+            type=ssm.ParameterType.SECURE_STRING
         ).parameter_name
         
         wave_ingest_filter_param=ssm.StringParameter(self, "/kickstart/wave-ingest-filter",
             description='Waves to ingest filter',
             parameter_name="/kickstart/wave-ingest-filter",
-            string_value="Initial parameter value"
+            string_value="Initial parameter value",
+            type=ssm.ParameterType.SECURE_STRING
         ).parameter_name
 
         # Create access logs bucket for website bucket
         website_access_logs_bucket = s3.Bucket(self, "website_access_logs",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to access logs bucket
@@ -134,7 +143,8 @@ class KickstartStack(Stack):
         kickstarter_website_bucket = s3.Bucket(self, id=f"website",
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=website_access_logs_bucket,
-            server_access_logs_prefix="access-logs/"
+            server_access_logs_prefix="access-logs/",
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to website bucket
@@ -170,7 +180,8 @@ class KickstartStack(Stack):
 
         # Create access logs bucket for CloudFront logging bucket
         cloudfront_logs_access_bucket = s3.Bucket(self, "cloudfront_logs_access",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to CloudFront logs access bucket
@@ -196,7 +207,8 @@ class KickstartStack(Stack):
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=cloudfront_logs_access_bucket,
             server_access_logs_prefix="cloudfront-logs-access/",
-            object_ownership=s3.ObjectOwnership.BUCKET_OWNER_PREFERRED
+            object_ownership=s3.ObjectOwnership.BUCKET_OWNER_PREFERRED,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to CloudFront logs bucket
@@ -252,7 +264,8 @@ class KickstartStack(Stack):
         kickstart_table = dynamodb.TableV2(self, f"apps_table_{self.stage}",
             partition_key=dynamodb.Attribute(name="appId", type=dynamodb.AttributeType.STRING),
             billing=dynamodb.Billing.on_demand(),
-            point_in_time_recovery=True
+            point_in_time_recovery=True,
+            encryption=dynamodb.TableEncryptionV2.aws_managed_key()
         )
         kickstart_table_name = kickstart_table.table_name
 
@@ -278,7 +291,9 @@ class KickstartStack(Stack):
             partition_key=dynamodb.Attribute(name="userEmail", type=dynamodb.AttributeType.STRING),
             sort_key=dynamodb.Attribute(name="appId", type=dynamodb.AttributeType.STRING),
             billing=dynamodb.Billing.on_demand(),
-            point_in_time_recovery=True
+            point_in_time_recovery=True,
+            encryption=dynamodb.TableEncryptionV2.aws_managed_key()
+
         )
         delegated_user_table_name = delegated_user_table.table_name
 
@@ -291,7 +306,8 @@ class KickstartStack(Stack):
 
         # Create access logs bucket for ingest bucket
         ingest_access_logs_bucket = s3.Bucket(self, "ingest_access_logs",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to ingest access logs bucket
@@ -328,6 +344,7 @@ class KickstartStack(Stack):
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=ingest_access_logs_bucket,
             server_access_logs_prefix="ingest-access-logs/",
+            encryption=s3.BucketEncryption.S3_MANAGED,
             cors=[s3.CorsRule(
                 allowed_origins=[f'https://{kickstart_distribution_url}'],
                 allowed_methods=[s3.HttpMethods.PUT],
@@ -1316,7 +1333,7 @@ class KickstartStack(Stack):
             )
         )
 
-        delegate_user_get_function
+        # delegate_user_get_function
         # Define DELETE resource to delete delegated /user
         delegate_user_get_function_method = delegate_user_resource.add_method("GET",
             authorization_type=apigw.AuthorizationType.COGNITO,
