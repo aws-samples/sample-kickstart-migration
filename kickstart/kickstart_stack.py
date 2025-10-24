@@ -1,5 +1,5 @@
 from aws_cdk import (
-    Stack, Aws, CfnOutput,
+    Stack, Aws, CfnOutput, Fn,
     aws_apigateway as apigw,
     aws_lambda as _lambda,
     aws_iam as iam,
@@ -14,7 +14,8 @@ from aws_cdk import (
     Duration,
     aws_kms as kms,
     aws_sqs as sqs,
-    aws_logs as logs
+    aws_logs as logs,
+    aws_cognito as cognito
 )
 from constructs import Construct
 from cdk_nag import NagSuppressions
@@ -91,22 +92,31 @@ class KickstartStack(Stack):
             )
         )
 
+        # Create KMS key for SSM parameter encryption
+        ssm_kms_key = kms.Key(self, "SSMParameterKey",
+            description="KMS key for SSM parameter encryption",
+            enable_key_rotation=True
+        )
+
         # Create SSM parameter store
         wave_capacity_param=ssm.StringParameter(self, "/kickstart/wave-capacity",
             description='Wave capacity for each migration wave',
             parameter_name="/kickstart/wave-capacity",
-            string_value="Initial parameter value"
+            string_value="Initial parameter value",
+            type=ssm.ParameterType.SECURE_STRING
         ).parameter_name
         
         wave_ingest_filter_param=ssm.StringParameter(self, "/kickstart/wave-ingest-filter",
             description='Waves to ingest filter',
             parameter_name="/kickstart/wave-ingest-filter",
-            string_value="Initial parameter value"
+            string_value="Initial parameter value",
+            type=ssm.ParameterType.SECURE_STRING
         ).parameter_name
 
         # Create access logs bucket for website bucket
         website_access_logs_bucket = s3.Bucket(self, "website_access_logs",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to access logs bucket
@@ -133,7 +143,8 @@ class KickstartStack(Stack):
         kickstarter_website_bucket = s3.Bucket(self, id=f"website",
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=website_access_logs_bucket,
-            server_access_logs_prefix="access-logs/"
+            server_access_logs_prefix="access-logs/",
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to website bucket
@@ -169,7 +180,8 @@ class KickstartStack(Stack):
 
         # Create access logs bucket for CloudFront logging bucket
         cloudfront_logs_access_bucket = s3.Bucket(self, "cloudfront_logs_access",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to CloudFront logs access bucket
@@ -195,7 +207,8 @@ class KickstartStack(Stack):
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=cloudfront_logs_access_bucket,
             server_access_logs_prefix="cloudfront-logs-access/",
-            object_ownership=s3.ObjectOwnership.BUCKET_OWNER_PREFERRED
+            object_ownership=s3.ObjectOwnership.BUCKET_OWNER_PREFERRED,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to CloudFront logs bucket
@@ -251,7 +264,8 @@ class KickstartStack(Stack):
         kickstart_table = dynamodb.TableV2(self, f"apps_table_{self.stage}",
             partition_key=dynamodb.Attribute(name="appId", type=dynamodb.AttributeType.STRING),
             billing=dynamodb.Billing.on_demand(),
-            point_in_time_recovery=True
+            point_in_time_recovery=True,
+            encryption=dynamodb.TableEncryptionV2.aws_managed_key()
         )
         kickstart_table_name = kickstart_table.table_name
 
@@ -277,7 +291,9 @@ class KickstartStack(Stack):
             partition_key=dynamodb.Attribute(name="userEmail", type=dynamodb.AttributeType.STRING),
             sort_key=dynamodb.Attribute(name="appId", type=dynamodb.AttributeType.STRING),
             billing=dynamodb.Billing.on_demand(),
-            point_in_time_recovery=True
+            point_in_time_recovery=True,
+            encryption=dynamodb.TableEncryptionV2.aws_managed_key()
+
         )
         delegated_user_table_name = delegated_user_table.table_name
 
@@ -290,7 +306,8 @@ class KickstartStack(Stack):
 
         # Create access logs bucket for ingest bucket
         ingest_access_logs_bucket = s3.Bucket(self, "ingest_access_logs",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED
         )
 
         # Add SSL enforcement policy to ingest access logs bucket
@@ -327,6 +344,7 @@ class KickstartStack(Stack):
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             server_access_logs_bucket=ingest_access_logs_bucket,
             server_access_logs_prefix="ingest-access-logs/",
+            encryption=s3.BucketEncryption.S3_MANAGED,
             cors=[s3.CorsRule(
                 allowed_origins=[f'https://{kickstart_distribution_url}'],
                 allowed_methods=[s3.HttpMethods.PUT],
@@ -357,8 +375,14 @@ class KickstartStack(Stack):
         
         # Lambda functions and aliases
         # CDK Param: pandas sdk
-        pandas_layer=_lambda.LayerVersion.from_layer_version_arn(self, "ingest_app_data_layer", "arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python311:12")
+        pandas_layer=_lambda.LayerVersion.from_layer_version_arn(self, "ingest_app_data_layer", "arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python313:4")
         
+        # Create log group for ingest_app_data
+        ingest_app_data_log_group = logs.LogGroup(self, "ingest_app_data_log_group",
+            retention=logs.RetentionDays.ONE_MONTH,
+            log_group_name="/aws/lambda/ingest_app_data",
+        )
+
         # Create custom role for ingest app data function
         ingest_app_data_role = iam.Role(self, "ingest_app_data_role",
             assumed_by=iam.ServicePrincipal("lambda.amazonaws.com")
@@ -367,7 +391,8 @@ class KickstartStack(Stack):
         ingest_app_data_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
             resources=[
-                f"arn:aws:logs:{Aws.REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/ingest_app_data*"
+                ingest_app_data_log_group.log_group_arn
+                # f"arn:aws:logs:{Aws.REGION}:{Aws.ACCOUNT_ID}:log-group:/aws/lambda/ingest_app_data*"
             ],
             actions=[
                 "logs:CreateLogGroup",
@@ -411,6 +436,7 @@ class KickstartStack(Stack):
             layers=[pandas_layer],
             role=ingest_app_data_role,
             timeout=Duration.minutes(1),
+            log_group=ingest_app_data_log_group,
             environment={
                 "WAVE_INGEST_FILTERS": wave_ingest_filter_param,
                 "ALLOWED_CORS_ORIGINS": '["https://kickstart.auth.us-east-1.amazoncognito.com"]',
@@ -428,7 +454,8 @@ class KickstartStack(Stack):
             actions=[
                 "s3:GetObject",
                 "s3:PutObject",
-                "s3:DeleteObject"
+                "s3:DeleteObject",
+                "s3:ListBucket"
             ]
         ))
         # kickstart_table.grant_read_write_data(ingest_app_data_function)
@@ -998,7 +1025,19 @@ class KickstartStack(Stack):
                 "ALLOWED_CORS_METHODS": '["GET", "PUT", "OPTIONS"]'
             }
         )
-        
+
+        # Import User Pool from Cognito stack
+        user_pool = cognito.UserPool.from_user_pool_id(
+            self, "ImportedUserPool", 
+            Fn.import_value("kickstart-user-pool-id")
+        )
+
+        # Create Cognito User Pool Authorizer
+        cognito_authorizer = apigw.CognitoUserPoolsAuthorizer(
+            self, "CognitoAuthorizer",
+            cognito_user_pools=[user_pool]
+        )
+
         # Define the REST API
         api = apigw.RestApi(self, f"migration_kickstart_api_{self.stage}",
             deploy=False,
@@ -1014,15 +1053,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for API Gateway methods
-        NagSuppressions.add_resource_suppressions(
-            api,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API uses IAM authorization instead of Cognito User Pool authorizer for programmatic access and integration with AWS services"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     api,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API uses IAM authorization instead of Cognito User Pool authorizer for programmatic access and integration with AWS services"
+        #         }
+        #     ]
+        # )
 
         # Add request validator
         api.add_request_validator("RequestValidator",
@@ -1033,7 +1072,8 @@ class KickstartStack(Stack):
         # Define GET method for /apps
         get_apps_resource = api.root.add_resource("apps")
         stage_info_get_method = get_apps_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1043,15 +1083,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for GET /apps method
-        NagSuppressions.add_resource_suppressions(
-            stage_info_get_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     stage_info_get_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         get_apps_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1065,7 +1105,8 @@ class KickstartStack(Stack):
         # Define GET method for /apps/{appId}
         get_apps_data_resource = get_apps_resource.add_resource("{appId}")
         stage_info_get_method = get_apps_data_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1075,15 +1116,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for this specific method
-        NagSuppressions.add_resource_suppressions(
-            stage_info_get_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     stage_info_get_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         get_app_data_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1096,7 +1137,8 @@ class KickstartStack(Stack):
         
         # Define PUT method for /apps/{appId}
         update_app_data_method = get_apps_data_resource.add_method("PUT",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1106,15 +1148,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for PUT /apps/{appId} method
-        NagSuppressions.add_resource_suppressions(
-            update_app_data_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     update_app_data_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         update_app_data_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1129,7 +1171,8 @@ class KickstartStack(Stack):
         
         next_wave_resource=get_apps_data_resource.add_resource("nextwave")
         next_wave_method=next_wave_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1139,15 +1182,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for GET /apps/{appId}/nextwave method
-        NagSuppressions.add_resource_suppressions(
-            next_wave_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     next_wave_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         get_next_wave_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1161,7 +1204,8 @@ class KickstartStack(Stack):
         # Define GET method for /appDataUploadURL
         get_app_data_upload_url_resource = api.root.add_resource("appDataUploadURL")
         get_app_data_upload_url_method = get_app_data_upload_url_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1171,15 +1215,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for GET /appDataUploadURL method
-        NagSuppressions.add_resource_suppressions(
-            get_app_data_upload_url_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     get_app_data_upload_url_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
 
         get_app_data_upload_url_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
@@ -1194,7 +1238,8 @@ class KickstartStack(Stack):
         reports_resource = api.root.add_resource("reports")
         generate_report_url_report_resource = reports_resource.add_resource("{reportName}")
         reports_method = generate_report_url_report_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1204,15 +1249,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for GET /reports/{reportName} method
-        NagSuppressions.add_resource_suppressions(
-            reports_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     reports_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         generate_report_url_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1226,7 +1271,8 @@ class KickstartStack(Stack):
         # Define POST resource to add delegated /user
         delegate_user_resource = api.root.add_resource("user")
         delegate_user_add_function_method = delegate_user_resource.add_method("POST",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1236,15 +1282,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for POST /user method
-        NagSuppressions.add_resource_suppressions(
-            delegate_user_add_function_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     delegate_user_add_function_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         delegate_user_add_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1257,7 +1303,8 @@ class KickstartStack(Stack):
 
         # Define DELETE resource to delete delegated /user
         delegate_user_del_function_method = delegate_user_resource.add_method("DELETE",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1267,15 +1314,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for DELETE /user method
-        NagSuppressions.add_resource_suppressions(
-            delegate_user_del_function_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     delegate_user_del_function_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         delegate_user_del_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),
@@ -1286,10 +1333,11 @@ class KickstartStack(Stack):
             )
         )
 
-        delegate_user_get_function
+        # delegate_user_get_function
         # Define DELETE resource to delete delegated /user
         delegate_user_get_function_method = delegate_user_resource.add_method("GET",
-            authorization_type=apigw.AuthorizationType.IAM,
+            authorization_type=apigw.AuthorizationType.COGNITO,
+            authorizer=cognito_authorizer,
             integration=apigw.AwsIntegration(
                 service="lambda",
                 region=Aws.REGION,
@@ -1299,15 +1347,15 @@ class KickstartStack(Stack):
         )
 
         # Suppress Cognito authorizer requirement for GET /user method
-        NagSuppressions.add_resource_suppressions(
-            delegate_user_get_function_method,
-            [
-                {
-                    "id": "AwsSolutions-COG4",
-                    "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
-                }
-            ]
-        )
+        # NagSuppressions.add_resource_suppressions(
+        #     delegate_user_get_function_method,
+        #     [
+        #         {
+        #             "id": "AwsSolutions-COG4",
+        #             "reason": "API method uses IAM authorization for programmatic access instead of Cognito User Pool authorizer"
+        #         }
+        #     ]
+        # )
 
         delegate_user_get_function.add_permission(f"{self.stage}StageInvokeAliasPermission",
             principal=iam.ServicePrincipal("apigateway.amazonaws.com"),

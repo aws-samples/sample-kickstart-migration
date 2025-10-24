@@ -11,6 +11,7 @@ import { addMigrationNeedsAccept, removeMigrationNeedsAccept, addMigrationViewSt
 import Uploader from "@/components/uploader";
 import Searchbar from '@/components/searchbar';
 import Config from '@/config/config';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface rowInfo{
     appName: string,
@@ -56,7 +57,8 @@ export default function MainPageCard(){
         let tableInfo:any[] = [];
 
         // (ii) Fetch app data owned by signedInUser
-        fetch(baseUrl, requestOptions)
+        // fetch(baseUrl, requestOptions)
+        makeAuthenticatedRequest(baseUrl, { method: 'GET' })
         .then(response =>{
             return response.json();
         })
@@ -85,7 +87,8 @@ export default function MainPageCard(){
         }).catch(error => console.log(error));
 
         // (iii) Fetch app data delegated to signedInUser
-        fetch(delegateDataURL, requestOptions)
+        // fetch(delegateDataURL, requestOptions)
+        makeAuthenticatedRequest(delegateDataURL, { method: 'GET' })
         .then(response =>{
             return response.json();
         })
@@ -97,7 +100,8 @@ export default function MainPageCard(){
             const apps = data.Items.map((item:any) => item.appId).toString();
 
             // (2) Fetch the appData passing in appIds as a queryParameter to api call
-            fetch(appDataURL + apps, requestOptions)
+            // fetch(appDataURL + apps, requestOptions)
+            makeAuthenticatedRequest(appDataURL + apps, { method: 'GET' })
             .then(response =>{
                 return response.json();
             })

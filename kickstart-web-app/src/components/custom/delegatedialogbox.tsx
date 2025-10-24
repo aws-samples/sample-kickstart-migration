@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import DialogBox from '@/components/dialogbox';
 import Config from '@/config/config';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface DelegateDialogConfig {
     disableDecline: boolean;
@@ -18,16 +19,7 @@ export default function DelegateDialogBox(props: DelegateDialogConfig) {
   const userURL = Config.BASE_API_URL + "/user";
 
   const handleFetchEmailList = () => {
-    const requestOptions = {
-      method: 'GET',
-      headers: { 
-          'Content-Type': 'application/json',
-          Authorization: "Bearer " + localStorage.getItem("idToken")
-      },
-    };
-
-    // make api calls to delete and add using async fetch
-    fetch(userURL + "?appId=" + props.appId, requestOptions)
+    makeAuthenticatedRequest(userURL + "?appId=" + props.appId, { method: 'GET' })
     .then(response =>{
         return response.json();
     })
@@ -60,33 +52,15 @@ export default function DelegateDialogBox(props: DelegateDialogConfig) {
     // console.log(added_emails);
     // console.log(deleted_emails);
 
-    const requestOptionsPOST = {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        Authorization: "Bearer " + localStorage.getItem("idToken")
-      },
-      body: JSON.stringify({
-        appId: props.appId,
-        email: added_emails
-      })
-    };
-
-    const requestOptionsDELETE = {
-      method: 'DELETE',
-      headers: { 
-        'Content-Type': 'application/json',
-        Authorization: "Bearer " + localStorage.getItem("idToken")
-      },
-      body: JSON.stringify({
-        appId: props.appId,
-        email: deleted_emails
-      })
-    };
-
     if (added_emails.length !== 0){
-      // make api calls to delete and add using async fetch
-      fetch(userURL, requestOptionsPOST)
+      makeAuthenticatedRequest(userURL, {
+        method: 'POST',
+        body: JSON.stringify({
+          appId: props.appId,
+          appName: props.appName,
+          email: added_emails
+        })
+      })
       .then(response =>{
           return response.json();
       })
@@ -98,7 +72,13 @@ export default function DelegateDialogBox(props: DelegateDialogConfig) {
 
    
     if (deleted_emails.length !== 0){
-      fetch(userURL, requestOptionsDELETE)
+      makeAuthenticatedRequest(userURL, {
+        method: 'DELETE',
+        body: JSON.stringify({
+          appId: props.appId,
+          email: deleted_emails
+        })
+      })
       .then(response =>{
           return response.json();
       })
