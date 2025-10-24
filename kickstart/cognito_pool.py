@@ -5,6 +5,7 @@ from aws_cdk import (
     
 )
 from constructs import Construct
+from cdk_nag import NagSuppressions
 
 class KickstartCognitoStack(Stack):
 
@@ -21,7 +22,25 @@ class KickstartCognitoStack(Stack):
         userpool=cognito.UserPool(self, "kickstart-user-pool", 
             user_pool_name="kickstart-user-pool",
             sign_in_aliases=cognito.SignInAliases(email=True),
-            self_sign_up_enabled=True
+            self_sign_up_enabled=True,
+            password_policy=cognito.PasswordPolicy(
+                min_length=8,
+                require_lowercase=True,
+                require_uppercase=True,
+                require_digits=True,
+                require_symbols=True
+            )
+        )
+
+        # Suppress Advanced Security Mode requirement due to cost considerations
+        NagSuppressions.add_resource_suppressions(
+            userpool,
+            [
+                {
+                    "id": "AwsSolutions-COG3",
+                    "reason": "Advanced Security Mode requires Cognito Plus plan which incurs additional costs. Standard security measures are sufficient for this application."
+                }
+            ]
         )
 
         # create a application client
