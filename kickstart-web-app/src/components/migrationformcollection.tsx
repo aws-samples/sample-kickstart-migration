@@ -3,6 +3,7 @@ import Config from '@/config/config';
 import MigrationForm from '@/components/migrationform';
 import { useState, useEffect } from 'react';
 import Constants from '@/constants/constants';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction'; // Add this import
 
 interface MigrationFormCollectionProps {
     dataStoreName: string;
@@ -15,14 +16,7 @@ export default function MigrationFormCollection(props:MigrationFormCollectionPro
 
     // Fetch accept data from the database
     const fetchAcceptData = () => {
-        const requestOptions = {
-            method: 'GET',
-            headers: { 
-                'Content-Type': 'application/json',
-                // Authorization: "Bearer " + localStorage.getItem("idToken")
-            },
-        };
-        fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'GET' })
         .then(response =>{
         return response.json();
         })

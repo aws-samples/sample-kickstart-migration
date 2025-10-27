@@ -1,3 +1,5 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
+
 export function ConvertArrayToServerString(servers: string[]){
     let serverString = "[" + servers.shift();
     servers.map((server) =>
@@ -25,4 +27,25 @@ export function getTimeStamp(){
     + "/" + date.getUTCFullYear() 
     + " " + date.getUTCHours()
     + ":" + date.getUTCMinutes() + "]";
+}
+
+export async function makeAuthenticatedRequest(url: string, options: RequestInit = {}) {
+    try {
+        const session = await fetchAuthSession();
+        const token = session.tokens?.idToken?.toString();
+        
+        const authenticatedOptions: RequestInit = {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+                ...options.headers,
+            },
+        };
+        
+        return fetch(url, authenticatedOptions);
+    } catch (error) {
+        console.error('Error making authenticated request:', error);
+        throw error;
+    }
 }

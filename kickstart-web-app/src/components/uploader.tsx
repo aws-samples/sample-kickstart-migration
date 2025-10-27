@@ -5,6 +5,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import ProgressNotification from '@/components/progressNotification';
 import Constants from '@/constants/constants';
 import Config from '@/config/config';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 const VisuallyHiddenInput = styled('input')({
     clip: 'rect(0 0 0 0)',
@@ -27,14 +28,15 @@ export default function Uploader(){
     // Fetch presigned URL
     const fetchPresignedURL = (file_name:string) => {
         const baseURL = Config.BASE_API_URL + "/appDataUploadURL/?fileName=" + file_name;
-        const requestOptions = {
-            method: 'GET',
-            headers: { 
-                'Content-Type': 'application/json',
-                // Authorization: "Bearer " + localStorage.getItem("idToken")
-            },
-        };
-        fetch(baseURL, requestOptions)
+        // const requestOptions = {
+        //     method: 'GET',
+        //     headers: { 
+        //         'Content-Type': 'application/json',
+        //         // Authorization: "Bearer " + localStorage.getItem("idToken")
+        //     },
+        // };
+        // fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'GET' })
         .then(response =>{
             return response.json();
         })

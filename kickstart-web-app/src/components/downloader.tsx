@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from 'react';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface DownloaderConfig{
     apiUrl: string;
@@ -8,20 +9,12 @@ interface DownloaderConfig{
 
 export default function Downloader(props: DownloaderConfig) {  
     const [downloadState, setDownloadState] = useState('Downloading');
+    
     // Fetch accept data from the database
     function triggerReportDownload() {
         const baseURL = props.apiUrl;
 
-        // Fetch presigned URL
-        const requestOptions = {
-            method: 'GET',
-            headers: { 
-                'Content-Type': 'application/json',
-                Authorization: "Bearer " + localStorage.getItem("idToken")
-            }
-        };
-
-        fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'GET' })
             .then(response =>{
                 return response.json();
             })
@@ -35,8 +28,11 @@ export default function Downloader(props: DownloaderConfig) {
                 };
                 downloadWindow?.addEventListener('beforeunload', handleDownloadCompleted);
                 
-            }
-        )
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                setDownloadState('Failed');
+            });
     };
 
     // using fetch

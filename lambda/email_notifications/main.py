@@ -36,8 +36,7 @@ def send_email(toAddress, subject, message):
     try:
         response = ses_client.send_email(
             Destination = {
-                'ToAddresses': "gauvr@amazon.com",
-                # 'ToAddresses': [toAddress],
+                'ToAddresses': [toAddress],
             },
             Message = {
                 'Body': {

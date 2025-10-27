@@ -21,6 +21,7 @@ import Constants from '@/constants/constants';
 import Questions from "@/config/questions.json";
 import { ConvertArrayToServerString, ConvertArrayToString } from '@/helper-functions/helperFunction';
 import { useState, useEffect, ChangeEvent } from 'react';
+import { makeAuthenticatedRequest } from '@/helper-functions/helperFunction';
 
 interface FormInfo {
     appId: string;
@@ -124,7 +125,8 @@ export default function MigrationForm(props: FormInfo){
                 // Authorization: "Bearer " + localStorage.getItem("idToken")
             },
         };
-        fetch(baseURL, requestOptions)
+        // fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'GET' })
         .then(response =>{
         return response.json();
         })
@@ -418,7 +420,8 @@ export default function MigrationForm(props: FormInfo){
             },
             body: JSON.stringify(payload)
             };
-        fetch(baseURL, requestOptions)
+        // fetch(baseURL, requestOptions)
+        makeAuthenticatedRequest(baseURL, { method: 'PUT', body: JSON.stringify(payload) })
         .then(response =>{
             return response.json();
         })

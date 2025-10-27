@@ -9,7 +9,7 @@ aggregated_results.txt
 */__pycache__/
 
 # dependencies
-../node_modules/
+node_modules/
 /.pnp
 .pnp.js
 
@@ -17,7 +17,7 @@ aggregated_results.txt
 /coverage
 
 # next.js
-/.next/
+.next/
 /out/
 
 # production
