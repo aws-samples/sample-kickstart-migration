@@ -217,10 +217,6 @@ export default function MultiStepper(props: LayoutDialog) {
       commentText = "Application to be decommissioned: " + otherReason;
     }
 
-    if(selection == "OtherCloudProvider"){
-      commentText = "Application will be migrated to other cloud provider: " + otherReason;
-    }
-
     if(selection == "Other"){
       commentText = "App Owner declined migration reason: " + otherReason;
     }
@@ -366,7 +362,6 @@ export default function MultiStepper(props: LayoutDialog) {
                 <Select className="w-3/4" key={key} onChange={handleSelectionChange} value={selection}>                          
                     <MenuItem value="Conflict">Date conflicts with other planned activities</MenuItem>
                     <MenuItem value="Decommissioned">Application to be decommissioned</MenuItem>
-                    <MenuItem value="OtherCloudProvider">Application will be migrated to other cloud provider</MenuItem>
                     <MenuItem value="Other">Other</MenuItem>
                 </Select>: <></>)}
                 {props.dialogInfo.filter((dialog) => (props.dialogInfo.indexOf(dialog) == activeStep)).map((dialog, key) => dialog.hasTextField.containsTF ? 
