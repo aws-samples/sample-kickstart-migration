@@ -102,15 +102,13 @@ class KickstartStack(Stack):
         wave_capacity_param=ssm.StringParameter(self, "/kickstart/wave-capacity",
             description='Wave capacity for each migration wave',
             parameter_name="/kickstart/wave-capacity",
-            string_value="Initial parameter value",
-            type=ssm.ParameterType.SECURE_STRING
+            string_value="Initial parameter value"
         ).parameter_name
         
         wave_ingest_filter_param=ssm.StringParameter(self, "/kickstart/wave-ingest-filter",
             description='Waves to ingest filter',
             parameter_name="/kickstart/wave-ingest-filter",
-            string_value="Initial parameter value",
-            type=ssm.ParameterType.SECURE_STRING
+            string_value="Initial parameter value"
         ).parameter_name
 
         # Create access logs bucket for website bucket
