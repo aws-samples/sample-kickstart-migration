@@ -45,7 +45,14 @@ export default function Searchbar(props: SearchbarConfig){
                 variant="outlined"
                 className={props.css}
             />
-            <Button className={searchResult === '' ? "ml-4 mt-8 py-8 bg-grey-disabled text-navy-blue font-medium text-sm" : "ml-4 mt-8 py-8 bg-amzn-gold hover:bg-light-gold text-navy-blue font-medium text-sm"} component="label" variant="contained" disabled = {searchResult === '' ? true : false} onClick={handleSearchSubmission}>
+            <Button 
+                className={searchResult === '' ? "ml-4 mt-8 bg-grey-disabled text-navy-blue font-medium text-sm" : "ml-4 mt-8 bg-amzn-gold hover:bg-light-gold text-navy-blue font-medium text-sm"} 
+                component="label" 
+                variant="contained" 
+                disabled = {searchResult === '' ? true : false} 
+                onClick={handleSearchSubmission}
+                sx={{ height: '56px', minHeight: '56px' }}
+            >
                 SEARCH
             </Button>
         </>

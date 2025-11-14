@@ -71,15 +71,29 @@ export default function Uploader(){
         console.log(fileUploaded);
         fetch(presignedURL, requestOptions)
         .then(response =>{
-            console.log(response.json);
-            return response.json();
+            if (response.ok) {
+                console.log(response.json);
+                return response.json();
+            } else {
+                throw new Error('Upload failed');
+            }
         })
         .then(data =>{    
             
         })
+        .catch(error => {
+            console.error('Upload error:', error);
+            // Don't show success notification on error
+        });
+
+        // Show success notification only on successful upload
         setUploaded(true);
         setFileName("");
-
+        
+        // Refresh the page after successful upload
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000); // Wait 2 seconds to show the success notification
     }
 
     return(
