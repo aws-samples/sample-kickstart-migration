@@ -95,9 +95,11 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
 4. Deploy the CDK stacks (this will deploy two CloudFormation stacks: one for the application and another for AWS Cognito)
    ```bash
    source .venv/bin/activate
-   cdk deploy --all
-   # Or with profile: cdk deploy --all --profile YOUR_PROFILE_NAME
+   cdk deploy --all --method=direct --require-approval never
+   # Or with profile: cdk deploy --all --profile YOUR_PROFILE_NAME --method=direct --require-approval never
    ```
+
+   **Important**: The `--method=direct` flag is required because the CloudFormation template exceeds the standard size limit. The `--require-approval never` flag prevents interactive prompts during deployment.
 
 ### Step 3: Configure and Deploy Frontend
 
