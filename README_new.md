@@ -52,34 +52,51 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    cd sample-kickstart-migration
    ```
 
-2. Update AWS account ID and region in `cdk.json` (line 65)
+2. Create and activate a Python virtual environment
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Update AWS account ID and region in `cdk.json` (line 65)
    ```json
    "dev": {
      "account": "YOUR_ACCOUNT_ID",
      "region": "us-east-1"
    }
    ```
+   
+   **Important**: This tool currently supports deployment only in the `us-east-1` region due to AWS SDK Pandas layer availability limitations.
 
 ### Step 2: Deploy Backend Infrastructure
 
-1. Install Python dependencies
+**Note**: If you're using a specific AWS profile (not the default), add `--profile YOUR_PROFILE_NAME` to all AWS CLI and CDK commands below.
+
+1. Install Python dependencies (ensure virtual environment is activated)
    ```bash
+   source .venv/bin/activate
    pip install -r requirements.txt
    ```
 
 2. Synthesize CloudFormation template (ensure code synthesizes without error)
    ```bash
+   source .venv/bin/activate
    cdk synth
+   # Or with profile: cdk synth --profile YOUR_PROFILE_NAME
    ```
 
 3. Bootstrap your AWS environment (if not already done)
    ```bash
+   source .venv/bin/activate
    cdk bootstrap
+   # Or with profile: cdk bootstrap --profile YOUR_PROFILE_NAME
    ```
 
 4. Deploy the CDK stacks (this will deploy two CloudFormation stacks: one for the application and another for AWS Cognito)
    ```bash
+   source .venv/bin/activate
    cdk deploy --all
+   # Or with profile: cdk deploy --all --profile YOUR_PROFILE_NAME
    ```
 
 ### Step 3: Configure and Deploy Frontend
@@ -127,6 +144,7 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    npm run build:dev
    cd dist
    aws s3 cp . s3://YOUR_WEBSITE_BUCKET_NAME --recursive
+   # Or with profile: aws s3 cp . s3://YOUR_WEBSITE_BUCKET_NAME --recursive --profile YOUR_PROFILE_NAME
    ```
    **Note**: Use the S3 bucket name containing "website" from the CloudFormation outputs.
 
