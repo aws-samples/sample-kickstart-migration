@@ -21,7 +21,7 @@ export default function SignIn({
   }) {
 
     return (
-        <Authenticator variation="modal" loginMechanisms={['email']} signUpAttributes={['email', 'name']}>
+        <Authenticator variation="modal" loginMechanisms={['email']} signUpAttributes={['email', 'name']} hideSignUp={true}>
             {children}
         </Authenticator>
     )

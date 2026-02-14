@@ -174,15 +174,39 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    - Create a new invalidation with path `/*` to refresh the distribution cache
 ### Step 4: User Setup
 
-1. Access the application at your CloudFront URL: `https://YOUR_CLOUDFRONT_URL/index.html`
-2. Create a new user account and sign in
-3. In AWS Console, navigate to Cognito and find the KickStart user pool
-4. You should see the new user listed under "Users"
-5. Click on the "Groups" tab and add the user to appropriate groups:
-   - `migration-planner`: Upload app migration data and manage the process
-   - `migration-application-owner`: View/edit assigned applications  
-   - `migration-execution-engineer`: View application forms and details
-6. Sign out and sign back into the KickStart web app to see the new updates
+1. **Access the application** at your CloudFront URL: `https://YOUR_CLOUDFRONT_URL/index.html`
+
+2. **Create users (Admin only)**:
+   
+   **Option A - AWS Console (Recommended)**:
+   - Navigate to AWS Cognito in the AWS Console
+   - Click on the KickStart user pool
+   - Click "Users" tab, then "Create user"
+   - Enter user details (email, temporary password)
+   - User will receive an invitation email
+   
+   **Option B - AWS CLI**:
+   ```bash
+   aws cognito-idp admin-create-user \
+     --user-pool-id <UserPoolId> \
+     --username <email@example.com> \
+     --user-attributes Name=email,Value=<email@example.com> Name=name,Value="<Full Name>" \
+     --temporary-password "<TempPassword123!>" \
+     --message-action SEND
+   # Or with profile: add --profile YOUR_PROFILE_NAME
+   ```
+
+3. **Assign users to groups**:
+   - In Cognito Console, click on the "Groups" tab
+   - Add users to appropriate groups:
+     - `migration-planner`: Upload app migration data and manage the process
+     - `migration-application-owner`: View/edit assigned applications  
+     - `migration-execution-engineer`: View application forms and details
+
+4. **User first login**:
+   - Users access the CloudFront URL and sign in with their email and temporary password
+   - They will be prompted to set a permanent password
+   - No sign-up option is available - users must be created by administrators
 
 **Note**: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`. If you upload this file, data should be visible in the DynamoDB table after one or two minutes of processing. If your email address is not in the sample data, you cannot see the sample applications. If upload does not work on the first time, please try to upload the file one more time.
 
