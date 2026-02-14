@@ -29,6 +29,11 @@ class KickstartCognitoStack(Stack):
                 require_uppercase=True,
                 require_digits=True,
                 require_symbols=True
+            ),
+            # Explicitly allow self-registration (not just admin-created users)
+            user_invitation=cognito.UserInvitationConfig(
+                email_subject="Welcome to KickStart Migration Tool",
+                email_body="Hello {username}, you have been invited to join KickStart Migration Tool. Your temporary password is {####}"
             )
         )
 
