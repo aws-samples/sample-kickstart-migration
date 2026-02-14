@@ -25,13 +25,19 @@ def handler(event, context):
             KeyConditionExpression=Key('appOwnerEmail').eq(email)
         )
     elif event['queryStringParameters'] is not None and 'appIds' in event['queryStringParameters']:
-        logger.info("Looking up specified apps: "+ event["queryStringParameters"]['appIds'])
-        appIds = event["queryStringParameters"]['appIds'].split(",")
-        response = []
-        for appId in appIds:
-            response.append(table.query(
-                KeyConditionExpression=Key('appId').eq(appId)
-            ))
+        appIds_param = event["queryStringParameters"]['appIds']
+        logger.info("Looking up specified apps: "+ appIds_param)
+        if appIds_param.strip():  # Check if appIds is not empty
+            appIds = appIds_param.split(",")
+            response = []
+            for appId in appIds:
+                if appId.strip():  # Skip empty appIds
+                    response.append(table.query(
+                        KeyConditionExpression=Key('appId').eq(appId.strip())
+                    ))
+        else:
+            logger.info("Empty appIds parameter, doing a table scan.")
+            response = table.scan()
     else:
         logger.info("No WWID and appIds passed in, doing a table scan.")
         response = table.scan(
