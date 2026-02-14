@@ -23,7 +23,7 @@ def handler(event, context):
                 "headers": {
                     "X-Requested-With": "*",
                     "Access-Control-Allow-Headers": "Content-Type,Authorization",
-                    "Access-Control-Allow-Origin": origin if origin in allowlisted_domains else None,
+                    "Access-Control-Allow-Origin": origin if origin in allowlisted_domains else allowlisted_domains[0] if allowlisted_domains else "*",
                     "Access-Control-Allow-Methods": allowlisted_methods,
                 },
                 "body": "Could not generate the download url"
@@ -45,7 +45,7 @@ def handler(event, context):
             "headers": {
                 "X-Requested-With": "*",
                 "Access-Control-Allow-Headers": "Content-Type,Authorization",
-                "Access-Control-Allow-Origin": origin if origin in allowlisted_domains else None,
+                "Access-Control-Allow-Origin": origin if origin in allowlisted_domains else allowlisted_domains[0] if allowlisted_domains else "*",
                 "Access-Control-Allow-Methods": allowlisted_methods,
             },
 
