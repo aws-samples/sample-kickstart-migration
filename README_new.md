@@ -208,7 +208,7 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    - They will be prompted to set a permanent password
    - No sign-up option is available - users must be created by administrators
 
-**Note**: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`. If you upload this file, data should be visible in the DynamoDB table after one or two minutes of processing. If your email address is not in the sample data, you cannot see the sample applications. If upload does not work on the first time, please try to upload the file one more time.
+**Note**: You can find sample data to upload to KickStart Migration under `sample-data/AppMigrationData_AWSKickStart.xlsx`. **Only users assigned to the `migration-planner` group can upload data files.** If you upload this file, data should be visible in the DynamoDB table after one or two minutes of processing. If your email address is not in the sample data, you cannot see the sample applications. If upload does not work on the first time, please try to upload the file one more time.
 
 ## Customizing the Question Bank
 
