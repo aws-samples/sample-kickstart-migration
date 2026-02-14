@@ -2,6 +2,7 @@ import boto3
 import os
 import json
 import logging
+import html
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -54,13 +55,17 @@ def handler(event, context):
             if response["ResponseMetadata"]["HTTPStatusCode"] == 200:
                 logger.info(f"Email {email} added for App Id {appId}")
                 logger.info(f"Sending delegation email to {email} for {appName} (App Id {appId})")
+                # Sanitize user inputs to prevent HTML injection
+                safe_app_name = html.escape(str(appName))
+                safe_app_id = html.escape(str(appId))
+                
                 msg = (f'''
                         <html>
                         <head></head>
                         <body>
                         Hello, \
                         <br>
-                        <br>You are assigned as the delegated owner for Application {appName} ({appId}). \
+                        <br>You are assigned as the delegated owner for Application {safe_app_name} ({safe_app_id}). \
                         Check more details in the Migration Kickstart tool. \
                         <br> If you have any questions, please do not hesitate to reach out to the migration planning team. \
                         <br> \
@@ -75,7 +80,7 @@ def handler(event, context):
                         
                         ''')
                 
-                subject = f"CPO KickStart: Delegated user added for {appName} ({appId})"
+                subject = f"CPO KickStart: Delegated user added for {safe_app_name} ({safe_app_id})"
                 email_response = send_email(email, subject, msg)
                 logger.info(f'Message id is {email_response}.')
                 

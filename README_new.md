@@ -1,4 +1,4 @@
-# Kickstart Migration
+# KickStart Migration Tool
 
 [![Test Coverage: 100%](https://img.shields.io/badge/Test%20Coverage-100%25-brightgreen.svg)](https://github.com/aws-samples/kickstart-migration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -7,7 +7,7 @@ A serverless application built on AWS technologies to accelerate cloud migration
 
 ## Overview
 
-Kickstart Migration is a purpose-built serverless application designed to streamline the cloud migration process. It facilitates efficient information gathering from application owners, technical stakeholders, and migration engineers, creating a centralized knowledge repository that accelerates migration velocity.
+KickStart Migration is a serverless application built on AWS technologies, specifically tailored to assist migration planning teams in gathering crucial information about applications slated for cloud migration. By facilitating communication between application owners, technical stakeholders, and migration engineers, this tool paves the way for smoother, more efficient cloud transitions, in turn increasing migration velocity.
 
 ### Key Features
 
@@ -37,6 +37,11 @@ The application is built using:
 - **AWS Account**: With permissions to deploy resources
 - **CDK Bootstrap**: AWS account/region bootstrapped for CDK deployment
 
+This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version 3.11). To deploy the tool you should have:
+
+1. Programmatic access to the AWS account where you are planning to deploy the tool. To learn about programmatic access visit https://docs.aws.amazon.com/workspaces-web/latest/adminguide/getting-started-iam-user-access-keys.html
+2. Permission to deploy the CDK stack. To learn more, visit https://docs.aws.amazon.com/cdk/v2/guide/permissions.html
+
 ## Deployment Guide
 
 ### Step 1: Prepare Your Environment
@@ -47,7 +52,7 @@ The application is built using:
    cd sample-kickstart-migration
    ```
 
-2. Update AWS account ID and region in `cdk.json`
+2. Update AWS account ID and region in `cdk.json` (line 65)
    ```json
    "dev": {
      "account": "YOUR_ACCOUNT_ID",
@@ -62,7 +67,7 @@ The application is built using:
    pip install -r requirements.txt
    ```
 
-2. Synthesize CloudFormation template
+2. Synthesize CloudFormation template (ensure code synthesizes without error)
    ```bash
    cdk synth
    ```
@@ -72,26 +77,33 @@ The application is built using:
    cdk bootstrap
    ```
 
-4. Deploy the CDK stacks
+4. Deploy the CDK stacks (this will deploy two CloudFormation stacks: one for the application and another for AWS Cognito)
    ```bash
    cdk deploy --all
    ```
 
 ### Step 3: Configure and Deploy Frontend
 
-1. Note the CloudFormation outputs:
+**Note**: These deployment steps are for development environment.
+
+1. Note the CloudFormation outputs from the AWS Console:
    - `UserPoolClientId`
    - `UserPoolId`
    - `ApiHostUrl`
    - `CloudFrontDistributionId`
    - `KickStartWebsiteBucketName`
 
-2. Update frontend configuration:
+2. Navigate to the frontend directory:
    ```bash
    cd kickstart-web-app
    ```
 
-3. Edit `.env-cmdrc` with the values from CloudFormation outputs:
+3. Install frontend dependencies:
+   ```bash
+   npm install
+   ```
+
+4. Edit `.env-cmdrc` with the values from CloudFormation outputs (replace only the URL, do not replace "/dev"):
    ```json
    {
      "dev": {
@@ -104,41 +116,51 @@ The application is built using:
    }
    ```
 
-4. Update Cognito configuration in:
+5. Update Cognito configuration in:
    - `src/components/signin.tsx`
    - `src/store/authSlice.tsx`
+   
+   Replace the userPoolId and userPoolClientId with the "User pool ID" and "Client ID" from Cognito (available in CloudFormation outputs).
 
-5. Build and deploy the frontend:
+6. Build and deploy the frontend:
    ```bash
-   npm run build:dev    # Add npm i step above this line
+   npm run build:dev
    cd dist
-   aws s3 cp . s3://YOUR_S3_BUCKET_NAME --recursive #We need to mention that this is bucket with name containing "website"
+   aws s3 cp . s3://YOUR_WEBSITE_BUCKET_NAME --recursive
    ```
+   **Note**: Use the S3 bucket name containing "website" from the CloudFormation outputs.
 
-6. Create CloudFront invalidation to refresh the distribution 
- 
-Explain that only replace the ApiHostUrl not the "dev" in env-cmdrc.
-We need to mention to get the CF distribution id from CF. It is not in the Cloudformation.   
-We need to elaborate Cloudfront invalidation step.
-Go to Origin Access under security. Create Control Setting. 
-Provide name, Select Sign requests, Select S3.
-Go to origin, select origin and lick edit. 
-Change Origin access to Origin access control settings (recommended)
-Selected newly created Origin access.
-If needed run the npm initialize before creation of distribution. 
-Update the account ID in cdk.json.
+7. **Configure CloudFront Origin Access Control** (if needed):
+   - Go to CloudFront Console → Security → Origin Access Control
+   - Create Control Setting with name, select "Sign requests" and "S3"
+   - Go to Origins, select origin and click Edit
+   - Change Origin access to "Origin access control settings (recommended)"
+   - Select the newly created Origin access control
+
+8. **Create CloudFront Invalidation**:
+   - Navigate to CloudFront in the AWS Console
+   - Click on the KickStart distribution
+   - Click on the "Invalidations" tab
+   - Create a new invalidation to refresh the distribution cache
 ### Step 4: User Setup
 
-1. Access the application at your CloudFront URL
-2. Create a new user account
-3. In AWS Console, navigate to Cognito and add the user to appropriate groups:
-   - `migration-planner`: Upload migration data and manage the process
-   - `migration-application-owner`: View/edit assigned applications
+1. Access the application at your CloudFront URL: `https://YOUR_CLOUDFRONT_URL/index.html`
+2. Create a new user account and sign in
+3. In AWS Console, navigate to Cognito and find the KickStart user pool
+4. You should see the new user listed under "Users"
+5. Click on the "Groups" tab and add the user to appropriate groups:
+   - `migration-planner`: Upload app migration data and manage the process
+   - `migration-application-owner`: View/edit assigned applications  
    - `migration-execution-engineer`: View application forms and details
+6. Sign out and sign back into the KickStart web app to see the new updates
+
+**Note**: You can find sample data to upload to the KickStart tool under `sample-data/AppMigrationData_AWSKickStart.xlsx`. If you upload this file, data should be visible in the DynamoDB table after one or two minutes of processing. If your email address is not in the sample data, you cannot see the sample applications. If upload does not work on the first time, please try to upload the file one more time.
 
 ## Customizing the Question Bank
 
-The application includes a customizable question bank for gathering migration-relevant information. To modify the questions:
+The KickStart Migration tool includes a customizable question bank for gathering migration-relevant information. These questions can be customized as per your organization's needs.
+
+To modify the questions:
 
 1. Edit `kickstart-web-app/src/config/questions.json`
 2. Use the following template structure:
@@ -163,7 +185,7 @@ The application includes a customizable question bank for gathering migration-re
 
 ## Sample Data
 
-Sample migration data is provided in `sample-data/AppMigrationData_AWSKickStart.xlsx` to help you get started.
+Sample migration data is provided in `sample-data/AppMigrationData_AWSKickStart.xlsx` to help you get started with the KickStart Migration tool.
 
 ## Testing
 
