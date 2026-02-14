@@ -158,10 +158,20 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    - Select the newly created Origin access control
 
 8. **Create CloudFront Invalidation**:
+   
+   **Option A - AWS CLI (Recommended)**:
+   ```bash
+   aws cloudfront create-invalidation \
+     --distribution-id <CloudFrontDistributionId> \
+     --paths "/*"
+   # Or with profile: aws cloudfront create-invalidation --distribution-id <CloudFrontDistributionId> --paths "/*" --profile YOUR_PROFILE_NAME
+   ```
+   
+   **Option B - AWS Console**:
    - Navigate to CloudFront in the AWS Console
    - Click on the KickStart distribution
    - Click on the "Invalidations" tab
-   - Create a new invalidation to refresh the distribution cache
+   - Create a new invalidation with path `/*` to refresh the distribution cache
 ### Step 4: User Setup
 
 1. Access the application at your CloudFront URL: `https://YOUR_CLOUDFRONT_URL/index.html`
