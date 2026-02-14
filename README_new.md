@@ -1,4 +1,4 @@
-# KickStart Migration Tool
+# KickStart Migration
 
 [![Test Coverage: 100%](https://img.shields.io/badge/Test%20Coverage-100%25-brightgreen.svg)](https://github.com/aws-samples/kickstart-migration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

@@ -33,9 +33,6 @@ export default function SignIn({
                             <h1 style={{ color: '#232F3E', fontSize: '24px', margin: '0' }}>
                                 KickStart Migration
                             </h1>
-                            <p style={{ color: '#666', fontSize: '14px', margin: '8px 0 0 0' }}>
-                                AWS Migration Planning Tool
-                            </p>
                         </div>
                     );
                 }
