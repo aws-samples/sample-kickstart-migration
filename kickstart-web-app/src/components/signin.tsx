@@ -21,7 +21,26 @@ export default function SignIn({
   }) {
 
     return (
-        <Authenticator variation="modal" loginMechanisms={['email']} signUpAttributes={['email', 'name']} hideSignUp={true}>
+        <Authenticator 
+            variation="modal" 
+            loginMechanisms={['email']} 
+            signUpAttributes={['email', 'name']} 
+            hideSignUp={true}
+            components={{
+                Header() {
+                    return (
+                        <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                            <h1 style={{ color: '#232F3E', fontSize: '24px', margin: '0' }}>
+                                KickStart Migration
+                            </h1>
+                            <p style={{ color: '#666', fontSize: '14px', margin: '8px 0 0 0' }}>
+                                AWS Migration Planning Tool
+                            </p>
+                        </div>
+                    );
+                }
+            }}
+        >
             {children}
         </Authenticator>
     )
