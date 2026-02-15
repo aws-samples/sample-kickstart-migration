@@ -253,8 +253,6 @@ pip install pytest pytest-cov
 python -m pytest --cov=kickstart tests/unit/
 ```
 
-**Note**: Some unit tests may fail due to infrastructure changes (Python runtime version, authentication methods, resource counts) but maintain 100% code coverage. The tests serve as a foundation for validating infrastructure components and can be updated to match current implementation details.
-
 ## Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
