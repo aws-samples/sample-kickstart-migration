@@ -231,7 +231,7 @@ export default function MainPageCard(){
             <CardContent className="bg-light-grey">
                 <span className="flex flex-row justify-between px-4">
                     <div className="flex flex-row">
-                        <Typography variant="h5" className="pt-4 pr-2">AWS KickStart</Typography>
+                        <Typography variant="h5" className="pt-4 pr-2">KickStart Migration</Typography>
                     </div>
                 </span>
             </CardContent>

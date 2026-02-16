@@ -2,11 +2,12 @@ import boto3
 import pandas as pd
 import datetime as dt
 import pytz
-from io import StringIO
+from io import StringIO, BytesIO
 import logging
 import os
 import json
 import csv
+import re
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -14,11 +15,37 @@ logger.setLevel(logging.INFO)
 s3_client = boto3.client("s3")
 dynamodb_client = boto3.resource("dynamodb")
 
+def validate_file_content(file_content, file_size):
+    """Validate file size and scan for malicious patterns"""
+    
+    # File size validation (10MB)
+    MAX_FILE_SIZE = 10 * 1024 * 1024
+    if file_size > MAX_FILE_SIZE:
+        raise ValueError(f"File size {file_size} exceeds maximum allowed size of {MAX_FILE_SIZE} bytes")
+    
+    # Malicious pattern detection
+    malicious_patterns = [
+        rb'<script[^>]*>.*?</script>',  # Script tags
+        rb'javascript:',               # JavaScript URLs
+        rb'vbscript:',                # VBScript URLs
+        rb'data:text/html',           # Data URLs with HTML
+        rb'=cmd|',                    # Excel formula injection
+        rb'=system\(',                # System calls
+        rb'powershell',               # PowerShell commands
+        rb'cmd\.exe',                 # Command execution
+    ]
+    
+    for pattern in malicious_patterns:
+        if re.search(pattern, file_content, re.IGNORECASE):
+            raise ValueError("Potentially malicious content detected in file")
+    
+    return True
+
 # Read excel file preprocessing data business logic
-def preprocess_excel_into_dataframe(file_name):
+def preprocess_excel_into_dataframe(file_content):
     try:
         mergedSheet = pd.DataFrame()
-        xls = pd.ExcelFile(file_name['Body'].read())    # read excel object
+        xls = pd.ExcelFile(BytesIO(file_content))    # read excel object from bytes
         sheet = pd.read_excel(xls)
         return sheet
         
@@ -35,9 +62,15 @@ def handler(event, context):
     try:
         # (i) Retrieve uploaded excel file from s3 folder
         resp = s3_client.get_object(Bucket=bucket_name,Key=s3_file_name)
+        file_content = resp['Body'].read()
+        file_size = resp['ContentLength']
+        
+        # Validate file before processing
+        validate_file_content(file_content, file_size)
+        logger.info("File validation passed")
 
         # (ii) Preprocess all requested sheets into panda dataframes
-        all_sheet_dataframes = preprocess_excel_into_dataframe(resp)
+        all_sheet_dataframes = preprocess_excel_into_dataframe(file_content)
         logger.info("Done aggregating output")
         
         csv_buffer = StringIO()
