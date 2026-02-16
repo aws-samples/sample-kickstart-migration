@@ -6,8 +6,8 @@ import SignIn from '@/components/signin';
 import '@aws-amplify/ui-react/styles.css';
 
 export const metadata: Metadata = {
-  title: 'AWS KickStart',
-  description: 'AWS KickStart Web Application',
+  title: 'KickStart Migration',
+  description: 'KickStart Migration Web Application',
 }
 
 export default function RootLayout({

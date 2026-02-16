@@ -102,15 +102,13 @@ class KickstartStack(Stack):
         wave_capacity_param=ssm.StringParameter(self, "/kickstart/wave-capacity",
             description='Wave capacity for each migration wave',
             parameter_name="/kickstart/wave-capacity",
-            string_value="Initial parameter value",
-            type=ssm.ParameterType.SECURE_STRING
+            string_value="Initial parameter value"
         ).parameter_name
         
         wave_ingest_filter_param=ssm.StringParameter(self, "/kickstart/wave-ingest-filter",
             description='Waves to ingest filter',
             parameter_name="/kickstart/wave-ingest-filter",
-            string_value="Initial parameter value",
-            type=ssm.ParameterType.SECURE_STRING
+            string_value="Initial parameter value"
         ).parameter_name
 
         # Create access logs bucket for website bucket
@@ -230,13 +228,35 @@ class KickstartStack(Stack):
         )
 
 
+        # Create CSP Response Headers Policy
+        csp_policy = cloudfront.ResponseHeadersPolicy(self, "CSPPolicy",
+            security_headers_behavior=cloudfront.ResponseSecurityHeadersBehavior(
+                content_security_policy=cloudfront.ResponseHeadersContentSecurityPolicy(
+                    content_security_policy="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.amazonaws.com",
+                    override=True
+                ),
+                frame_options=cloudfront.ResponseHeadersFrameOptions(
+                    frame_option=cloudfront.HeadersFrameOption.DENY,
+                    override=True
+                ),
+                content_type_options=cloudfront.ResponseHeadersContentTypeOptions(
+                    override=True
+                ),
+                referrer_policy=cloudfront.ResponseHeadersReferrerPolicy(
+                    referrer_policy=cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+                    override=True
+                )
+            )
+        )
+
         cf_distribution = cloudfront.Distribution(self, "KickStartDist",
             default_root_object="index.html",
             default_behavior=cloudfront.BehaviorOptions(
                 origin=origins.S3BucketOrigin.with_origin_access_control(
                     kickstarter_website_bucket,
                     origin_access_levels=[cloudfront.AccessLevel.READ, cloudfront.AccessLevel.WRITE]
-                    )  
+                ),
+                response_headers_policy=csp_policy
             ),
             enable_logging=True,
             log_includes_cookies=True,
