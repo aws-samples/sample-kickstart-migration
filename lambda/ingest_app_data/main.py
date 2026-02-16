@@ -29,7 +29,6 @@ def validate_file_content(file_content, file_size):
         rb'javascript:',               # JavaScript URLs
         rb'vbscript:',                # VBScript URLs
         rb'data:text/html',           # Data URLs with HTML
-        rb'=cmd|',                    # Excel formula injection
         rb'=system\(',                # System calls
         rb'powershell',               # PowerShell commands
         rb'cmd\.exe',                 # Command execution
