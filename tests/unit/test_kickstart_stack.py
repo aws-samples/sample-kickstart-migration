@@ -47,16 +47,16 @@ def test_lambda_functions_created(template):
     # Test ingest app data lambda
     template.has_resource_properties("AWS::Lambda::Function", {
         "Handler": "main.handler",
-        "Runtime": "python3.11",
+        "Runtime": "python3.13",
         "Timeout": 60
     })
 
 def test_api_gateway_created(template):
     template.resource_count_is("AWS::ApiGateway::RestApi", 1)
     
-    # Test API endpoints
+    # Test API endpoints - most endpoints now use Cognito authorization
     template.has_resource_properties("AWS::ApiGateway::Method", {
-        "HttpMethod": "GET",
+        "HttpMethod": "OPTIONS",
         "AuthorizationType": "NONE"
     })
 
@@ -103,7 +103,7 @@ def test_event_rules_created(template):
 def test_resource_counts(template):
     template.resource_count_is("AWS::Lambda::Function", 13)  # Verify total number of Lambda functions
     template.resource_count_is("AWS::DynamoDB::GlobalTable", 2)   # Verify number of DynamoDB tables
-    template.resource_count_is("AWS::S3::Bucket", 3)        # Verify number of S3 buckets
+    template.resource_count_is("AWS::S3::Bucket", 6)        # Verify number of S3 buckets (includes logging buckets)
 
 
 def test_init_with_invalid_stage(template):
