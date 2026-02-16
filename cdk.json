@@ -62,7 +62,7 @@
     "@aws-cdk/aws-codepipeline:crossAccountKeysDefaultValueToFalse": true,
     "@aws-cdk/aws-codepipeline:defaultPipelineTypeToV2": true,
     
-    "dev": {"account": "349928386307", "region": "us-east-1"}
+    "dev": {"account": "YOUR_ACCOUNT_ID", "region": "us-east-1"}
     
   }
 }
