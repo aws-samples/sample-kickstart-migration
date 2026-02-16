@@ -19,7 +19,7 @@ export default function ReportsCard(){
             </CardContent>
             <CardContent>
                 <div className="pl-8">
-                    <Typography variant="h6" className="py-4">Here you can view reports from the AWS KickStart Tool.</Typography>
+                    <Typography variant="h6" className="py-4">Here you can view reports from KickStart Migration.</Typography>
                     <div className="flex flex-row">
                         <p className="basis-1/2">Application Migration Status Report</p>
                         <button onClick={handleMigrationStatusReport} className="bg-amzn-gold hover:bg-light-gold text-navy-blue font-medium text-sm py-2.5 px-6 rounded">
