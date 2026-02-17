@@ -172,7 +172,41 @@ This serverless tool is built on AWS Cloud Development Kit (CDK) Python (version
    - Click on the KickStart distribution
    - Click on the "Invalidations" tab
    - Create a new invalidation with path `/*` to refresh the distribution cache
-### Step 4: User Setup
+### Step 4: Configure Email Settings
+
+**Important**: The application sends email notifications for migration acceptance and reminders. You need to configure Amazon SES for email functionality to work.
+
+1. **Update Sender Email Address**:
+   
+   Edit the `SENDER_EMAIL` environment variable in `kickstart/kickstart_stack.py`:
+   ```python
+   "SENDER_EMAIL": "your-organization-email@company.com"  # Replace with your email
+   ```
+
+2. **Verify Email Address in Amazon SES**:
+   
+   **Option A - AWS CLI**:
+   ```bash
+   aws ses verify-email-identity --email-address your-organization-email@company.com
+   # Or with profile: aws ses verify-email-identity --email-address your-organization-email@company.com --profile YOUR_PROFILE_NAME
+   ```
+   
+   **Option B - AWS Console**:
+   - Navigate to Amazon SES in the AWS Console
+   - Click "Verified identities" → "Create identity"
+   - Select "Email address" and enter your organization email
+   - Check your email and click the verification link
+
+3. **Redeploy the Application**:
+   ```bash
+   source .venv/bin/activate
+   cdk deploy MIGRATION-KICKSTART-APP-dev --require-approval never
+   # Or with profile: cdk deploy MIGRATION-KICKSTART-APP-dev --profile YOUR_PROFILE_NAME --require-approval never
+   ```
+
+**Note**: By default, Amazon SES operates in sandbox mode where you can only send emails to verified addresses. For production use, you may need to request production access through AWS Support.
+
+### Step 5: User Setup
 
 1. **Access the application** at your CloudFront URL: `https://YOUR_CLOUDFRONT_URL/index.html`
 

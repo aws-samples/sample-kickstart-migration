@@ -127,7 +127,7 @@ def send_email(toAddress, ccAddress, subject, message):
                     'Data': subject,
                 },
             },
-            Source = 'gauvr@amazon.com',
+            Source = os.environ.get('SENDER_EMAIL', 'admin@company.com'),
         )
         return response
     except Exception as e:

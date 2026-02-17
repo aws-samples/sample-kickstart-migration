@@ -630,7 +630,8 @@ class KickstartStack(Stack):
                 "BUCKET_NAME": kickstart_ingest_bucket_name,
                 "TABLE_NAME": kickstart_table_name,
                 "ALLOWED_CORS_ORIGINS": f'["https://{kickstart_distribution_url}"]',
-                "ALLOWED_CORS_METHODS": '["GET", "PUT", "OPTIONS"]'
+                "ALLOWED_CORS_METHODS": '["GET", "PUT", "OPTIONS"]',
+                "SENDER_EMAIL": "admin@company.com"  # Configure this with your organization's email
             }
         )
         kickstart_table.grant_read_write_data(update_app_data_function)
@@ -778,7 +779,8 @@ class KickstartStack(Stack):
             code=_lambda.Code.from_asset("lambda/email_notifications"),
             role=reminder_lambda_role,
             environment={
-                "TABLE_NAME": kickstart_table.table_name
+                "TABLE_NAME": kickstart_table.table_name,
+                "SENDER_EMAIL": "admin@company.com"  # Configure this with your organization's email
             }
         )
         
@@ -937,7 +939,8 @@ class KickstartStack(Stack):
             environment={
                 "TABLE_NAME": delegated_user_table_name,
                 "ALLOWED_CORS_ORIGINS": f'["https://{kickstart_distribution_url}"]',
-                "ALLOWED_CORS_METHODS": '["GET", "PUT", "OPTIONS"]'
+                "ALLOWED_CORS_METHODS": '["GET", "PUT", "OPTIONS"]',
+                "SENDER_EMAIL": "admin@company.com"  # Configure this with your organization's email
             }
         )
 

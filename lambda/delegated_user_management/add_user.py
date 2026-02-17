@@ -28,7 +28,7 @@ def send_email(toAddress, subject, message):
                     'Data': subject,
                 },
             },
-            Source = 'gauvr@amazon.com', #Change source to the proper address
+            Source = os.environ.get('SENDER_EMAIL', 'admin@company.com'), # Configurable sender email
         )
         return response
     except Exception as e:
