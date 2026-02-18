@@ -61,7 +61,53 @@ KickStart Migration is a serverless web application built on AWS that facilitate
   - `delegated_user_management` - User access control
   - `reports` - Generate migration reports
   - `email_notifications` - Send email notifications
-  - `get_next_wave` - Wave planning logic
+  - `get_next_wave` - Wave planning and capacity management logic
+
+## Migration Wave Management
+
+### Next Wave Logic
+The system implements intelligent wave planning to optimize migration capacity and timing:
+
+**Wave Capacity Management**:
+- Configurable wave capacity limits via Systems Manager Parameter Store (`/kickstart/wave-capacity`)
+- Automatic calculation of available slots in current and future waves
+- Load balancing across waves based on application complexity and dependencies
+
+**Next Wave Algorithm**:
+1. **Current Wave Assessment**: Evaluate remaining capacity in the active migration wave
+2. **Application Prioritization**: Consider application size, complexity, and business priority
+3. **Dependency Analysis**: Ensure dependent applications are scheduled appropriately
+4. **Resource Optimization**: Balance wave loads to maximize migration efficiency
+5. **Timeline Coordination**: Align with business calendars and maintenance windows
+
+**Wave Presentation to Users**:
+- **Migration Planners**: See complete wave overview with capacity utilization
+- **Application Owners**: Receive wave assignments and timeline notifications
+- **Execution Engineers**: Access wave-specific technical planning information
+
+### Automated Scheduling & Notifications
+
+**EventBridge Scheduled Events**:
+- **Migration Status Reports**: Automated generation of progress reports
+  - Schedule: Configurable via EventBridge rules
+  - Function: `migration_status_report` Lambda
+  - Output: Excel reports saved to S3 with presigned download URLs
+
+**Email Notification System**:
+- **Reminder Emails**: Automated reminders for incomplete application forms
+  - Trigger: Scheduled EventBridge events
+  - Recipients: Application owners with pending tasks
+  - Escalation: Manager notifications for overdue items
+  
+- **Status Updates**: Progress notifications for key milestones
+  - Wave assignments and timeline changes
+  - Migration completion confirmations
+  - Issue alerts and resolution updates
+
+**Escalation Management**:
+- **Manager Notifications**: Automatic escalation for overdue applications
+- **SLA Monitoring**: Track response times and completion rates
+- **Executive Reporting**: High-level dashboards for leadership visibility
 
 ### Data Layer
 - **Primary Database**: Amazon DynamoDB
@@ -75,11 +121,37 @@ KickStart Migration is a serverless web application built on AWS that facilitate
 
 ### Authentication & Authorization
 - **Service**: Amazon Cognito User Pools
-- **User Groups**:
-  - `migration-planner` - Upload data, manage process
-  - `migration-application-owner` - View/edit assigned applications
-  - `migration-execution-engineer` - View application details
+- **User Groups & Roles**:
+  - `migration-planner` - Upload data, manage process, view all applications
+  - `migration-application-owner` - View/edit assigned applications only
+  - `migration-execution-engineer` - View application details and forms
 - **Access Model**: Admin-only user creation (no self-registration)
+
+## User Personas & Capabilities
+
+### Migration Planner
+**Primary Role**: Orchestrate and manage the entire migration process
+- **Upload Application Data**: Import Excel files containing application inventory
+- **Manage Migration Waves**: Configure wave capacity and planning parameters
+- **Generate Reports**: Create migration status reports and download analytics
+- **User Management**: Assign applications to owners and engineers
+- **Process Oversight**: Monitor progress across all applications and waves
+
+### Migration Application Owner
+**Primary Role**: Provide detailed information about assigned applications
+- **View Assigned Applications**: Access only applications they own or are responsible for
+- **Complete Migration Forms**: Fill out detailed questionnaires about their applications
+- **Update Application Status**: Mark applications as ready for migration or provide updates
+- **Receive Notifications**: Get email reminders and status updates about their applications
+- **Collaborate**: Work with migration engineers on application-specific requirements
+
+### Migration Execution Engineer
+**Primary Role**: Execute technical migration activities
+- **View Application Portfolio**: Access all applications and their technical details
+- **Review Migration Forms**: Examine completed questionnaires and technical requirements
+- **Plan Technical Implementation**: Use application data to plan migration strategies
+- **Track Progress**: Monitor migration status across applications and waves
+- **Generate Technical Reports**: Create detailed technical migration reports
 
 ### Infrastructure as Code
 - **Framework**: AWS CDK (Python 3.11)
@@ -108,6 +180,16 @@ Frontend → CloudFront → API Gateway → Cognito Auth → Lambda Function →
 ### 4. Report Generation
 ```
 User Request → Lambda Function → DynamoDB Query → S3 Presigned URL → Report Download
+```
+
+### 5. Automated Notifications & Scheduling
+```
+EventBridge Schedule → Lambda Function → SES Email → Application Owners/Managers
+```
+
+### 6. Wave Assignment Process
+```
+Get Next Wave Request → Wave Capacity Check → Dependency Analysis → Wave Assignment → User Notification
 ```
 
 ## Security Features
@@ -168,11 +250,11 @@ User Request → Lambda Function → DynamoDB Query → S3 Presigned URL → Rep
 - CDK for infrastructure changes
 - Environment-specific configurations
 
-### CI/CD Pipeline
-- Git-based version control
-- CDK deployment automation
-- Environment promotion (dev → prod)
-- Automated testing integration
+### Infrastructure as Code Deployment
+- All infrastructure managed through AWS CDK (Python)
+- Manual deployment via CDK CLI commands
+- CloudFormation stack management
+- Environment-specific context configuration
 
 ### Configuration Management
 - Environment variables for Lambda functions
@@ -192,36 +274,6 @@ User Request → Lambda Function → DynamoDB Query → S3 Presigned URL → Rep
 - Python data processing libraries
 - AWS SDK integrations
 
-## Operational Considerations
 
-### Backup & Recovery
-- DynamoDB point-in-time recovery
-- S3 versioning for data files
-- CloudFormation stack recreation capability
 
-### Cost Optimization
-- Serverless pay-per-use model
-- S3 lifecycle policies for old data
-- CloudFront caching to reduce origin requests
-- DynamoDB on-demand billing
 
-### Compliance & Governance
-- AWS CloudTrail for audit logging
-- IAM roles with least privilege access
-- Data residency in specified AWS regions
-- GDPR-compliant data handling practices
-
-## Future Enhancements
-
-### Potential Improvements
-- Multi-region deployment for disaster recovery
-- Advanced analytics and reporting dashboards
-- Integration with AWS Migration Hub
-- Mobile application support
-- Real-time collaboration features
-
-### Scalability Considerations
-- Database sharding for large datasets
-- CDN optimization for global users
-- Microservices decomposition for complex workflows
-- Event-driven architecture for better decoupling
