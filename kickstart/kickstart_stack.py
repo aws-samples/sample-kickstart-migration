@@ -589,13 +589,18 @@ class KickstartStack(Stack):
         
         update_app_data_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
-                    "ses:SendEmail",
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
                     "logs:PutLogEvents"
                     ]
+        ))
+        
+        update_app_data_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[f"arn:aws:ses:{self.region}:{self.account}:identity/*"],
+            actions=["ses:SendEmail"]
         ))
 
         # Suppress wildcard permission for update_app_data_role
@@ -604,17 +609,17 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for SES to send emails to any recipient",
-                    "appliesTo": ["Resource::*"]
-                },
-                {
-                    "id": "AwsSolutions-IAM5", 
-                    "reason": "Wildcard permission required for Lambda CloudWatch logs as log stream names are dynamically generated",
-                    "appliesTo": ["Action::logs:*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for DynamoDB table indexes to access Global Secondary Indexes", 
+                    "reason": "Wildcard permission required for SES verified identities",
+                    "appliesTo": [f"Resource::arn:aws:ses:{self.region}:{self.account}:identity/*"]
+                },
+                {
+                    "id": "AwsSolutions-IAM5",
+                    "reason": "Wildcard permission required for DynamoDB table indexes to access Global Secondary Indexes",
                     "appliesTo": ["Resource::<appstabledev25D0295E.Arn>/index/*"]
                 }
             ]
@@ -693,13 +698,18 @@ class KickstartStack(Stack):
         
         get_app_data_upload_url_function_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
-                    "ses:SendEmail",
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
                     "logs:PutLogEvents"
                     ]
+        ))
+        
+        get_app_data_upload_url_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[f"arn:aws:ses:{self.region}:{self.account}:identity/*"],
+            actions=["ses:SendEmail"]
         ))
 
         get_app_data_upload_url_function_role.add_to_policy(iam.PolicyStatement(
@@ -719,8 +729,13 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for SES to send emails to any recipient and CloudWatch logs as log stream names are dynamically generated",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
+                },
+                {
+                    "id": "AwsSolutions-IAM5",
+                    "reason": "Wildcard permission required for SES verified identities",
+                    "appliesTo": [f"Resource::arn:aws:ses:{self.region}:{self.account}:identity/*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
@@ -751,7 +766,7 @@ class KickstartStack(Stack):
         
         reminder_lambda_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:ses:{self.region}:{self.account}:identity/*"],
             actions=["ses:SendEmail"]
         ))
         
@@ -761,8 +776,8 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for SES to send emails to any recipient",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for SES verified identities",
+                    "appliesTo": [f"Resource::arn:aws:ses:{self.region}:{self.account}:identity/*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
@@ -799,13 +814,25 @@ class KickstartStack(Stack):
         
         generate_report_url_function_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
-                    "logs:PutLogEvents",
-                    "s3:*"
+                    "logs:PutLogEvents"
                     ]
+        ))
+        
+        generate_report_url_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[
+                kickstart_ingest_bucket.bucket_arn,
+                f"{kickstart_ingest_bucket.bucket_arn}/*"
+            ],
+            actions=[
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:GetObjectVersion"
+            ]
         ))
 
         # Suppress wildcard permission for generate_report_url_function_role
@@ -814,13 +841,13 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for S3 operations to access all buckets and objects for report generation",
-                    "appliesTo": ["Action::s3:*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for CloudWatch logs, S3 buckets, and other AWS resources for report generation functionality",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for S3 bucket objects to access all files within the bucket",
+                    "appliesTo": ["Resource::<ingestbucket0022CD63.Arn>/*"]
                 }
             ]
         )
@@ -846,14 +873,37 @@ class KickstartStack(Stack):
         
         migration_status_report_function_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
-                    "logs:PutLogEvents",
-                    "s3:*",
-                    "dynamodb:*"
+                    "logs:PutLogEvents"
                     ]
+        ))
+        
+        migration_status_report_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[
+                kickstart_table.table_arn,
+                f"{kickstart_table.table_arn}/index/*"
+            ],
+            actions=[
+                "dynamodb:Query",
+                "dynamodb:Scan",
+                "dynamodb:GetItem"
+            ]
+        ))
+        
+        migration_status_report_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[
+                kickstart_ingest_bucket.bucket_arn,
+                f"{kickstart_ingest_bucket.bucket_arn}/*"
+            ],
+            actions=[
+                "s3:GetObject",
+                "s3:PutObject"
+            ]
         ))
 
         # Suppress wildcard permission for migration_status_report_function_role
@@ -862,18 +912,18 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for DynamoDB operations to access all tables and indexes for report generation",
-                    "appliesTo": ["Action::dynamodb:*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for S3 operations to access all buckets and objects for report generation",
-                    "appliesTo": ["Action::s3:*"]
+                    "reason": "Wildcard permission required for DynamoDB table indexes to access Global Secondary Indexes",
+                    "appliesTo": ["Resource::<appstabledev25D0295E.Arn>/index/*"]
                 },
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for CloudWatch logs, S3 buckets, and DynamoDB resources for report generation functionality",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for S3 bucket objects to access all files within the bucket",
+                    "appliesTo": ["Resource::<ingestbucket0022CD63.Arn>/*"]
                 }
             ]
         )
@@ -908,14 +958,24 @@ class KickstartStack(Stack):
         
         delegate_user_add_function_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
-                    "logs:PutLogEvents",
-                    "dynamodb:PutItem",
-                    "ses:SendEmail"
+                    "logs:PutLogEvents"
                     ]
+        ))
+        
+        delegate_user_add_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[delegated_user_table.table_arn],
+            actions=["dynamodb:PutItem"]
+        ))
+        
+        delegate_user_add_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[f"arn:aws:ses:{self.region}:{self.account}:identity/*"],
+            actions=["ses:SendEmail"]
         ))
 
         # Suppress wildcard permission for delegate_user_add_function_role
@@ -924,8 +984,13 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for CloudWatch logs, DynamoDB, and SES operations for delegate user management functionality",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
+                },
+                {
+                    "id": "AwsSolutions-IAM5",
+                    "reason": "Wildcard permission required for SES verified identities",
+                    "appliesTo": [f"Resource::arn:aws:ses:{self.region}:{self.account}:identity/*"]
                 }
             ]
         )
@@ -951,13 +1016,21 @@ class KickstartStack(Stack):
         
         delegate_user_del_function_role.add_to_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
-            resources=["*"],
+            resources=[f"arn:aws:logs:*:{self.account}:*"],
             actions=[
                     "logs:CreateLogGroup",
                     "logs:CreateLogStream",
-                    "logs:PutLogEvents",
-                    "dynamodb:*"
+                    "logs:PutLogEvents"
                     ]
+        ))
+        
+        delegate_user_del_function_role.add_to_policy(iam.PolicyStatement(
+            effect=iam.Effect.ALLOW,
+            resources=[delegated_user_table.table_arn],
+            actions=[
+                "dynamodb:DeleteItem",
+                "dynamodb:GetItem"
+            ]
         ))
 
         # Suppress wildcard permission for delegate_user_del_function_role
@@ -966,13 +1039,8 @@ class KickstartStack(Stack):
             [
                 {
                     "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for DynamoDB operations to access all tables and indexes for delegate user deletion functionality",
-                    "appliesTo": ["Action::dynamodb:*"]
-                },
-                {
-                    "id": "AwsSolutions-IAM5",
-                    "reason": "Wildcard permission required for CloudWatch logs and DynamoDB resources for delegate user management functionality",
-                    "appliesTo": ["Resource::*"]
+                    "reason": "Wildcard permission required for CloudWatch logs across regions",
+                    "appliesTo": [f"Resource::arn:aws:logs:*:{self.account}:*"]
                 }
             ]
         )
