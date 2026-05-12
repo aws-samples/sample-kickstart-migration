@@ -22,7 +22,7 @@
     "aws-amplify": "^6.3.2",
     "env-cmd": "^10.1.0",
     "html-react-parser": "^4.2.9",
-    "next": "^15.5.10",
+    "next": "^15.5.18",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-redux": "^8.1.3"
